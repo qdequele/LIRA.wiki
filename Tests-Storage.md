@@ -11,7 +11,7 @@ What was run to move LIRA from LMDB to [ZeroDB](https://github.com/qdequele/Zero
 | hannoy 0.3.0 ported to ZeroDB | 2026-12-04 | Same snapshots as on LMDB: identical HNSW graphs for the tests' seeded inputs |
 | Vendored stores, still on LMDB | 2026-12-04 | arroy 52 of 52; hannoy 34 pass, 10 stale snapshots |
 | Pages read per query, simulated cold latency | 2026-12-05 | A cold query needs 73 to 319 fetches at p50, only 5 to 9 of them dependent |
-| Speed, memory and disk of LIRA against Meilisearch | | **Not measured yet** |
+| LIRA on ZeroDB against Meilisearch on LMDB | 2026-12-06 | Same rankings; indexing, latency, throughput, memory and disk within noise on four datasets |
 
 ## 1. LIRA's test suites on ZeroDB
 
@@ -59,7 +59,7 @@ Correctness only, on a debug build on macOS (2026-12-04):
 - 18 `unsafe` blocks around cursor writes are gone from LIRA, and more from the stores: ZeroDB's write iterator makes those calls safe.
 - The port found two soundness problems in cellulite, both fixed: `FrozenItems` now owns a copy of its items, and the value codec checks alignment instead of assuming it.
 
-**Speed, memory and disk size are not measured yet.**
+Speed, memory and disk size were measured on 2026-12-06: see [section 6](#6-lira-on-zerodb-against-meilisearch-on-lmdb).
 
 **Limits**
 
@@ -166,9 +166,83 @@ Run on 2026-12-05 for the design of an index served from object storage (IRBench
 - The two parallel models are lower bounds. How much of them a real engine keeps is not known.
 - No fetch against real object storage was made.
 
+## 6. LIRA on ZeroDB against Meilisearch on LMDB
+
+Measured on 2026-12-06 with IRBench's lab mode, run `20261206T102844Z-meili-lira_zerodb-lira_main`.
+
+**What was compared**
+
+| Engine | Commit | Storage |
+|---|---|---|
+| Meilisearch v1.60.0 | `94a613c79`, the fork point | LMDB |
+| LIRA at the ZeroDB port | `c801170a3`, the merge of [#7](https://github.com/qdequele/LIRA/pull/7) | ZeroDB |
+| LIRA main | `9fc8e3f65` | ZeroDB |
+
+The first two differ only by the storage port, so their difference is the cost of ZeroDB. The third adds what LIRA merged after the port up to that commit (the `frequency` matching strategy, the search quick wins, one tokenization, and the rest).
+
+**Method**
+
+- `irbench run --engines meili,lira_zerodb,lira_main --datasets scifact,nfcorpus,fiqa,esci --reps 3`, IRBench at `cf95bca`, patched so that each engine builds in its own target directory.
+- Each engine is built from source on the machine: `cargo build --release --locked -p meilisearch --no-default-features`.
+- AWS c7i.4xlarge (Intel Xeon Platinum 8488C, 16 vCPUs, 31 GiB), Ubuntu 24.04, kernel 7.0. The engines were not pinned to CPUs, and the load generator ran on the same machine.
+- 3 repetitions per engine and dataset, engines interleaved. All 36 measurements completed.
+- Keyword search, top 100, engine defaults except the searchable attributes.
+- Throughput is a closed loop at concurrency 1 to 32, 10 s per step; a step counts while p99 is at most 500 ms.
+- A cell is the median of the 3 repetitions. IRBench calls a difference a change only when the ranges of the repetitions do not overlap and the medians differ by at least 5%.
+
+**Result: ZeroDB against LMDB**
+
+The rankings are byte-identical (same `rankings_sha256` for the two engines in every repetition), so nDCG@10, MRR@10 and Recall@100 are equal. Every performance difference is within noise by IRBench's rule.
+
+| Dataset | Documents | Metric | Meilisearch (LMDB) | LIRA at the port (ZeroDB) | Difference |
+|---|---:|---|---:|---:|---:|
+| scifact | 5,183 | Indexing time | 2.0 s | 2.0 s | −0.2% |
+| | | Latency p50 / p95 / p99 | 4.03 / 9.26 / 14.72 ms | 4.05 / 9.21 / 14.74 ms | +0.6% / −0.4% / +0.2% |
+| | | Max QPS | 2,639 | 2,616 | −0.9% |
+| | | Peak RSS | 773 MiB | 810 MiB | +4.7% |
+| | | Index size on disk | 97.1 MiB | 97.3 MiB | +0.2% |
+| nfcorpus | 3,633 | Indexing time | 1.5 s | 1.5 s | 0.0% |
+| | | Latency p50 / p95 / p99 | 2.75 / 5.73 / 8.27 ms | 2.81 / 5.74 / 8.25 ms | +2.4% / +0.2% / −0.3% |
+| | | Max QPS | 4,832 | 4,758 | −1.5% |
+| | | Peak RSS | 981 MiB | 982 MiB | +0.1% |
+| | | Index size on disk | 68.1 MiB | 68.7 MiB | +0.9% |
+| fiqa | 57,638 | Indexing time | 10.7 s | 10.7 s | 0.0% |
+| | | Latency p50 / p95 / p99 | 9.70 / 39.10 / 63.13 ms | 9.73 / 38.62 / 60.32 ms | +0.3% / −1.2% / −4.5% |
+| | | Max QPS | 752 | 752 | +0.1% |
+| | | Peak RSS | 1,707 MiB | 1,717 MiB | +0.6% |
+| | | Index size on disk | 518.4 MiB | 526.6 MiB | +1.6% |
+| esci | 482,105 | Indexing time | 87.2 s | 85.9 s | −1.5% |
+| | | Latency p50 / p95 / p99 | 7.19 / 21.54 / 33.09 ms | 7.33 / 21.97 / 33.53 ms | +2.1% / +2.0% / +1.4% |
+| | | Max QPS | 1,192 | 1,158 | −2.8% |
+| | | Peak RSS | 5,660 MiB | 5,474 MiB | −3.3% |
+| | | Index size on disk | 4,046.4 MiB | 4,105.4 MiB | +1.5% |
+
+**Result: LIRA main against Meilisearch**
+
+| Dataset | nDCG@10 | Recall@100 | Indexing time | Latency p50 | Latency p99 | Max QPS | Peak RSS | Index size on disk |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| scifact | 0.3775 → 0.4665 | 0.5318 → 0.5993 | 2.0 → 2.0 s | 4.03 → 2.35 ms | 14.72 → 4.88 ms | 2,639 → 6,838 | 773 → 1,849 MiB | 97.1 → 96.1 MiB |
+| nfcorpus | 0.2568 → 0.2686 | 0.1707 → 0.1570 | 1.5 → 1.5 s | 2.75 → 2.10 ms | 8.27 → 4.62 ms | 4,832 → 8,324 | 981 → 1,635 MiB | 68.1 → 68.6 MiB |
+| fiqa | 0.0633 → 0.1163 | 0.1396 → 0.2951 | 10.7 → 10.2 s | 9.70 → 5.22 ms | 63.13 → 42.98 ms | 752 → 1,300 | 1,707 → 2,773 MiB | 518.4 → 525.1 MiB |
+| esci | 0.3148 → 0.3238 | 0.3819 → 0.4086 | 87.2 → 74.3 s | 7.19 → 6.46 ms | 33.09 → 21.68 ms | 1,192 → 1,477 | 5,660 → 6,180 MiB | 4,046.4 → 4,092.4 MiB |
+
+- nDCG@10 is higher on the four datasets, and throughput is 1.24 to 2.59 times Meilisearch's.
+- **Peak RSS is higher on the four datasets**, by 9% (esci) to 139% (scifact). The cause was not looked for.
+- Recall@100 is lower on nfcorpus (0.1707 → 0.1570) and higher on the three others.
+- Indexing time is lower only on esci (−14.8%); elsewhere it is within noise.
+
+**Limits**
+
+- One machine and one run. No CPU pinning, so this is not IRBench's reference hardware profile.
+- Keyword search only: no vectors, no filters, no facets, no geo.
+- Documents are indexed once: no updates, no deletions, no settings changes.
+- The largest dataset has 482,105 documents and a 4 GiB index, which fits in the machine's memory. Nothing here measures an index larger than memory or a cold cache.
+- Which change after the port explains each difference of LIRA main was not measured here.
+
 ## Not measured yet
 
-- **LIRA against Meilisearch: indexing time, search latency, throughput, memory and disk size.** The IRBench lab protocol exists (`irbench run --engines meili,lira --datasets scifact,fiqa,nfcorpus,esci`, 3 repetitions), but no run is recorded.
+- LIRA against Meilisearch with vectors, filters or facets, with updates and deletions, and on an index larger than memory. [Section 6](#6-lira-on-zerodb-against-meilisearch-on-lmdb) measures keyword search after one import.
+- Why LIRA main uses more memory than Meilisearch in that run.
 - A snapshot made on ZeroDB compared with one made on LMDB.
 - The update and delete workloads, the `kill -9` loop on LIRA, map-full handling and a 24-hour soak planned in the storage design.
 - hannoy and cellulite performance on ZeroDB.

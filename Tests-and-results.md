@@ -27,6 +27,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 19 | Meilisearch v1.60.0 baseline in IRBench | 2026-11-06/07 | Relevance, speed | The reference for rows 5 and 6 | IRBench | [Search](Tests-Search-and-relevance) |
 | 20 | The legacy indexer is removed | 2026-12-06 | Correctness | milli, index-scheduler, dump and the `meilisearch` integration tests pass without it | Merged, [#21](https://github.com/qdequele/LIRA/pull/21) | [Indexing](Tests-Indexing) |
 | 21 | Shorter pull request CI | 2026-12-06 | CI | Before: longest job 53 min, x86 test jobs 37 and 38 min; after: not measured | Merged, [#19](https://github.com/qdequele/LIRA/pull/19) | [CI](Tests-CI-and-dependencies) |
+| 22 | LIRA on ZeroDB against Meilisearch on LMDB | 2026-12-06 | Speed, memory, size | Storage port alone: rankings identical, everything within noise (max QPS −0.9 to −2.8%, disk +0.2 to +1.6%). LIRA main: max QPS ×1.24 to ×2.59, peak RSS +9 to +139% | Measured; not in `CHANGES.md` yet | [Storage](Tests-Storage) |
 
 ## Where the tests ran
 
@@ -37,6 +38,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | IRBench `local` profile (macOS, Docker) | Row 12 |
 | AWS c8g.xlarge (Graviton4), EBS gp3 | Row 17 |
 | GitHub Actions runners | Row 21 |
+| AWS c7i.4xlarge, no CPU pinning, IRBench lab mode | Row 22 |
 | Not recorded | Rows 4, 5 and 6 |
 
 ## Datasets
@@ -44,11 +46,12 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 - **TREC-COVID** (171,332 documents, 218 MB of NDJSON): rows 7 to 10.
 - **CQADupStack** (89,008 documents): row 9.
 - **IRBench scenarios** (product-search, community-qa, web-questions, covid-papers, covid-papers-abstracts) with bge-small-en-v1.5 vectors: rows 12, 13 and 19.
-- **IRBench lab datasets** (WANDS, BEIR SciFact, FiQA, NFCorpus, ESCI and the scenario corpora): rows 4, 5 and 6.
+- **IRBench lab datasets** (WANDS, BEIR SciFact, FiQA, NFCorpus, ESCI and the scenario corpora): rows 4, 5 and 6. SciFact, NFCorpus, FiQA and ESCI: row 22.
 
 ## Not measured yet
 
-- **LIRA against Meilisearch as a whole**: indexing time, search latency, throughput, memory and disk size on ZeroDB against LMDB. Every speed result above compares two LIRA builds, or ZeroDB against LMDB under Meilisearch v1.55.
+- LIRA against Meilisearch with vectors, filters or facets, with updates and deletions, and on an index larger than memory. Row 22 measures keyword search after one import.
+- Why LIRA main uses more memory than Meilisearch in row 22.
 - Throughput under concurrent load for the search quick wins and for `byPosition`.
 - Latency and throughput of `matchingStrategy: frequency`.
 - Memory while serving searches with rescoring.
