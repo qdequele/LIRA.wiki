@@ -1,0 +1,86 @@
+# State of the API
+
+LIRA exposes the Meilisearch API of v1.60.0, plus what is listed on this page. State of 2026-12-06, LIRA `main` at `9fc8e3f65`.
+
+## How these pages are made
+
+- The API pages are generated from LIRA's OpenAPI file by `tools/api_reference.py`, kept in this wiki's git repository.
+- The script compares it with the OpenAPI file of the commit LIRA forked from, `94a613c79` (Meilisearch v1.60.0). The two files were generated the same way, by `cargo run -p openapi-generator`.
+- **`LIRA only`** marks a route, a field, a value or an error code that Meilisearch does not have.
+- **`LIRA changed`** marks something both have, with a different default.
+- The descriptions are those of the code. Most are Meilisearch's text.
+
+| | Count | LIRA only |
+|---|---:|---:|
+| Routes | 156 | 9 |
+| Launch options | 60 | 0 |
+| Runtime experimental features | 16 | 0 |
+| Error codes | 296 | 3 |
+
+No route, field or option of Meilisearch v1.60.0 is missing from LIRA.
+
+## What only LIRA has
+
+| Feature | Where in the API | Default | Tests |
+|---|---|---|---|
+| **Query-time stemming** | Setting `stemming` (`enabled`, `disableOnAttributes`), and `/indexes/{index_uid}/settings/stemming` | Off | [Search](Tests-Search-and-relevance) |
+| Stemming: rank variants as exact | Setting `experimentalStemmingRankAsExact`, and its route | `false`; shown by `GET /settings` only once set | [Search](Tests-Search-and-relevance) |
+| Stemming: number of variants | Setting `experimentalStemmingMaxVariants` (1 to 100), and its route | 50; shown only once set | [Search](Tests-Search-and-relevance) |
+| **`byPosition` proximity precision** | Value of the `proximityPrecision` setting | `byWord`, as in Meilisearch | [Indexing](Tests-Indexing) |
+| **Rescoring of binary-quantized vectors** | Field `rescore` of an embedder | Not set | [Vector search](Tests-Vector-search) |
+
+## What LIRA changes
+
+| Change | Meilisearch | LIRA | Tests |
+|---|---|---|---|
+| Default of `matchingStrategy`, for search, multi-search and facet search | `last` | `frequency` | [Search](Tests-Search-and-relevance) |
+
+`last` and `all` are unchanged and can be passed in each request.
+
+## The list from the comparison
+
+Every difference the script found between the two OpenAPI files:
+
+| Kind | What | Description | Page |
+|---|---|---|---|
+| Route | GET `/indexes/{index_uid}/settings/experimental-stemming-max-variants` | Get experimentalStemmingMaxVariants | [API-Settings](API-Settings) |
+| Route | PUT `/indexes/{index_uid}/settings/experimental-stemming-max-variants` | Update experimentalStemmingMaxVariants | [API-Settings](API-Settings) |
+| Route | DELETE `/indexes/{index_uid}/settings/experimental-stemming-max-variants` | Reset experimentalStemmingMaxVariants | [API-Settings](API-Settings) |
+| Route | GET `/indexes/{index_uid}/settings/experimental-stemming-rank-as-exact` | Get experimentalStemmingRankAsExact | [API-Settings](API-Settings) |
+| Route | PUT `/indexes/{index_uid}/settings/experimental-stemming-rank-as-exact` | Update experimentalStemmingRankAsExact | [API-Settings](API-Settings) |
+| Route | DELETE `/indexes/{index_uid}/settings/experimental-stemming-rank-as-exact` | Reset experimentalStemmingRankAsExact | [API-Settings](API-Settings) |
+| Route | GET `/indexes/{index_uid}/settings/stemming` | Get stemming | [API-Settings](API-Settings) |
+| Route | PATCH `/indexes/{index_uid}/settings/stemming` | Update stemming | [API-Settings](API-Settings) |
+| Route | DELETE `/indexes/{index_uid}/settings/stemming` | Reset stemming | [API-Settings](API-Settings) |
+| Value | `invalid_settings_stemming` in `Code` |  |  |
+| Value | `invalid_settings_experimental_stemming_rank_as_exact` in `Code` |  |  |
+| Value | `invalid_settings_experimental_stemming_max_variants` in `Code` |  |  |
+| Field | `rescore` in `EmbeddingSettings` | When true, the full-precision vectors are kept next to the binary-quantized ones, and vector search rescores its results with them. |  |
+| Default | `matchingStrategy` in `FacetSearchQuery` | `"frequency"`, where Meilisearch has `"last"` |  |
+| Value | `byPosition` in `ProximityPrecisionView` |  |  |
+| Default | `matchingStrategy` in `SearchQuery` | `"frequency"`, where Meilisearch has `"last"` |  |
+| Default | `matchingStrategy` in `SearchQueryWithIndex` | `"frequency"`, where Meilisearch has `"last"` |  |
+| Object | `StemmingSettings` | Stemming: query words also match the indexed words sharing their stem. |  |
+| Error code | `invalid_settings_experimental_stemming_max_variants` | The `experimentalStemmingMaxVariants` index setting value is invalid. It should be an integer between 1 and 100 or set to `null`. | [API-Error-codes](API-Error-codes) |
+| Error code | `invalid_settings_experimental_stemming_rank_as_exact` | The `experimentalStemmingRankAsExact` index setting value is invalid. It should be a boolean or set to `null`. | [API-Error-codes](API-Error-codes) |
+| Error code | `invalid_settings_stemming` | The `stemming` index setting value is invalid. It should be a boolean or set to `null`. | [API-Error-codes](API-Error-codes) |
+
+## Differences outside the API description
+
+These do not show in the OpenAPI file.
+
+| Difference | Detail |
+|---|---|
+| Data file | An environment is stored in `zerodb.dat`, where Meilisearch has `data.mdb` |
+| No LMDB data | LIRA does not read a Meilisearch database. An instance moves by a full reimport of documents and settings |
+| Upgrades | The launch option `--upgrade-db` and the upgrade code are still there, but no upgrade from a Meilisearch database works |
+| Windows | No Windows build: ZeroDB compiles on Linux and macOS only |
+| `byPosition` and the legacy settings indexer | With `--experimental-no-edition-2024-for-settings`, a settings update is refused with `invalid_settings_proximity_precision` when the precision is, or becomes, `byPosition` |
+| `rescore` rules | It must be set before or together with `binaryQuantized`. Changing it on a quantized embedder fails with `invalid_settings_embedders`. Only the hannoy backend rescores |
+| Score details | A lone keyword query on one local index no longer computes score details it does not return. The responses are the same |
+| Document import progress | The step "extracting word proximity" is gone with `byWord`: its work is in "extracting words" |
+| Version | `GET /version` reports `1.60.0`, as Meilisearch does. Nothing in the API says the server is LIRA |
+
+## Not merged
+
+Three pull requests are open on 2026-12-06: [#16](https://github.com/qdequele/LIRA/pull/16), [#17](https://github.com/qdequele/LIRA/pull/17) and [#18](https://github.com/qdequele/LIRA/pull/18). None adds or removes a route, a setting or a launch option. #17 changes TLS behaviour with its dependency updates: the server uses the aws-lc-rs provider, and outbound requests verify certificates with the platform verifier.
