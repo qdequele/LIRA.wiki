@@ -41,6 +41,7 @@ No route, field or option of Meilisearch v1.60.0 is missing from LIRA.
 
 Every difference the script found between the two OpenAPI files:
 
+<!-- lira-only:start -->
 | Kind | What | Description | Page |
 |---|---|---|---|
 | Route | GET `/indexes/{index_uid}/settings/experimental-stemming-max-variants` | Get experimentalStemmingMaxVariants | [API-Settings](API-Settings) |
@@ -64,6 +65,7 @@ Every difference the script found between the two OpenAPI files:
 | Error code | `invalid_settings_experimental_stemming_max_variants` | The `experimentalStemmingMaxVariants` index setting value is invalid. It should be an integer between 1 and 100 or set to `null`. | [API-Error-codes](API-Error-codes) |
 | Error code | `invalid_settings_experimental_stemming_rank_as_exact` | The `experimentalStemmingRankAsExact` index setting value is invalid. It should be a boolean or set to `null`. | [API-Error-codes](API-Error-codes) |
 | Error code | `invalid_settings_stemming` | The `stemming` index setting value is invalid. It should be a boolean or set to `null`. | [API-Error-codes](API-Error-codes) |
+<!-- lira-only:end -->
 
 ## Differences outside the API description
 

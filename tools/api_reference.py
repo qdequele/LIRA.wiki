@@ -460,7 +460,16 @@ def main():
     for name in sorted(set(errors) - set(old_errors)):
         rows.append(("Error code", "`" + name + "`", short(errors[name], 160), "[API-Error-codes](API-Error-codes)"))
     lines = table(["Kind", "What", "Description", "Page"], rows)
-    (out / "_api_lira_only.md").write_text("\n".join(lines))
+    # The table sits between two markers of the hand-written overview page.
+    overview = out / "API-Reference.md"
+    start, end = "<!-- lira-only:start -->", "<!-- lira-only:end -->"
+    if overview.exists() and start in overview.read_text():
+        text = overview.read_text()
+        head, rest = text.split(start, 1)
+        tail = rest.split(end, 1)[1]
+        overview.write_text(head + start + "\n" + "\n".join(lines).rstrip() + "\n" + end + tail)
+    else:
+        print("API-Reference.md has no markers: its table was not updated")
     print("routes", total, "lira only", len(lira_only), "removed", len(removed), "rows", len(rows))
 
 
