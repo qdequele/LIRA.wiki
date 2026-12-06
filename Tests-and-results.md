@@ -27,7 +27,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 19 | Meilisearch v1.60.0 baseline in IRBench | 2026-11-06/07 | Relevance, speed | The reference for rows 5 and 6 | IRBench | [Search](Tests-Search-and-relevance) |
 | 20 | The legacy indexer is removed | 2026-12-06 | Correctness | milli, index-scheduler, dump and the `meilisearch` integration tests pass without it | Merged, [#21](https://github.com/qdequele/LIRA/pull/21) | [Indexing](Tests-Indexing) |
 | 21 | Shorter pull request CI | 2026-12-06 | CI | Before: longest job 53 min, x86 test jobs 37 and 38 min; after: not measured | Merged, [#19](https://github.com/qdequele/LIRA/pull/19) | [CI](Tests-CI-and-dependencies) |
-| 22 | LIRA on ZeroDB against Meilisearch on LMDB | 2026-12-06 | Speed, memory, size | Storage port alone: rankings identical, everything within noise (max QPS −0.9 to −2.8%, disk +0.2 to +1.6%). LIRA main: max QPS ×1.24 to ×2.59, peak RSS +9 to +139% | Measured; not in `CHANGES.md` yet | [Storage](Tests-Storage) |
+| 22 | LIRA on ZeroDB against Meilisearch on LMDB | 2026-12-06 | Speed, memory, size | Storage port alone: rankings identical, everything within noise (max QPS −0.9 to −2.8%, disk +0.2 to +1.6%). LIRA main: max QPS ×1.24 to ×2.59, peak RSS +9 to +139% | Measured; `CHANGES.md` entry open in [#35](https://github.com/qdequele/LIRA/pull/35) | [Storage](Tests-Storage) |
 
 ## Where the tests ran
 
