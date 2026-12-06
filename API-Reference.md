@@ -86,3 +86,5 @@ These do not show in the OpenAPI file.
 ## Not merged
 
 Three pull requests are open on 2026-12-06: [#16](https://github.com/qdequele/LIRA/pull/16), [#17](https://github.com/qdequele/LIRA/pull/17) and [#18](https://github.com/qdequele/LIRA/pull/18). None adds or removes a route, a setting or a launch option. #17 changes TLS behaviour with its dependency updates: the server uses the aws-lc-rs provider, and outbound requests verify certificates with the platform verifier.
+
+[#21](https://github.com/qdequele/LIRA/pull/21), opened on 2026-12-06, removes the legacy indexer. When it merges, the launch option `--experimental-no-edition-2024-for-settings` (`MEILI_EXPERIMENTAL_NO_EDITION_2024_FOR_SETTINGS`) and the error code `unsupported_setting_for_legacy_indexer` leave LIRA: both exist in Meilisearch v1.60.0. The row on `byPosition` and the legacy settings indexer above then no longer applies. The API pages still describe `main`.

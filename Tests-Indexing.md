@@ -5,6 +5,7 @@
 | One tokenization for words and proximities | 2026-12-05 | Document import 16.51 → 15.34 s on TREC-COVID (−7%) | Merged, [#13](https://github.com/qdequele/LIRA/pull/13) |
 | `byPosition` proximity precision | 2026-12-05 | Import 2.5 times faster, index 25% smaller, search 8 to 15 times slower | Merged, [#14](https://github.com/qdequele/LIRA/pull/14), opt-in |
 | Prefix databases after deletions | 2026-12-06 | A bug fixed; the prefix step is 7 to 10 times shorter for 10 new documents; no gain shown on a whole batch | Open, [#16](https://github.com/qdequele/LIRA/pull/16) |
+| The legacy indexer is removed | 2026-12-06 | Every suite run passes without it; about 9,100 lines removed. No speed or size measured | Open, [#21](https://github.com/qdequele/LIRA/pull/21) |
 
 ## 1. One tokenization for the word and proximity databases
 
@@ -151,3 +152,49 @@ Measured on 2026-12-06, on a 12-core Apple Silicon laptop that ran other work at
 - Settings changes compute the prefixes in full, as before.
 - An index that already has wrong prefix entries from the bug is not repaired by this change. The entries of a prefix become correct when a later batch computes that prefix in full; a full reimport repairs all of them.
 - The facet search databases are not changed.
+
+## 4. The legacy indexer is removed
+
+**Not merged**: proposed in [#21](https://github.com/qdequele/LIRA/pull/21). The entry that pull request adds to `CHANGES.md`:
+
+> **The legacy indexer is removed** (`CHANGES.md`, section 8)
+
+**What**
+
+- `crates/milli/src/update/index_documents/` is deleted: the extractors, the transform, the typed chunks and the document enrichment of the indexer that preceded `update/new/`.
+- Settings changes always go through `update/new/`. `Settings::legacy_execute`, the `--experimental-no-edition-2024-for-settings` option, its `MEILI_EXPERIMENTAL_NO_EDITION_2024_FOR_SETTINGS` variable and its analytics field are removed.
+- Code that only the legacy indexer called is removed with it: `WordPrefixDocids`, `WordPrefixIntegerDocids`, `FacetsUpdate`, `FacetsUpdateIncremental`, `UpdateIndexingStep`, the `UsingStableIndexer` progress step, some del/add and merge helpers, and milli's dependencies on `flatten-serde-json` and `json-depth-checker`.
+- The error code `unsupported_setting_for_legacy_indexer` is removed, and so is the refusal of `byPosition` with the legacy indexer.
+- What the rest of milli shared with it moved: the grenad helpers and merge functions to `update/helpers/`, the document types (`IndexDocumentsMethod`, `MissingDocumentPolicy`, `DocumentAdditionResult`, `DocumentId`) to `update/document_types.rs`, and its tests, which already ran on `update/new/`, to `update/test_documents.rs`.
+- `milli::update::request_threads` is now the pool of `update/new/`. The export task and the indexer shared two pools of the same size; they share one.
+- The CI job `test-legacy-indexer` is removed.
+
+66 files, +345 / −9,106 lines before this entry.
+
+**Why**
+
+- Only settings changes could still reach the legacy indexer, and only with an opt-in option that existed as a fallback. LIRA keeps no fallback: each storage or indexing experiment had to be written twice, or refused on that path as `byPosition` and `wordPosition` were.
+- The pull request test suite ran the `meilisearch` tests one more time for it.
+
+**Result**
+
+Correctness only, on a debug build on macOS (2026-12-06):
+
+| Check | Result |
+|---|---|
+| milli, unit tests | 300 pass, 3 ignored |
+| milli, `tests/` | 92 pass |
+| index-scheduler | 80 pass |
+| dump | 24 pass |
+| meilisearch, `tests/integration.rs` | 1,038 pass, 10 ignored |
+| `cargo clippy --all-targets`, with and without `enterprise` | pass |
+| `cargo build --no-default-features --all` | pass |
+
+With the `enterprise` feature, the milli and index-scheduler tests passed before `main` was merged in (293 milli unit tests at that point); they and the `meilisearch` tests were not run with it afterwards. **Build time, binary size and CI time are not measured yet.**
+
+**Limits**
+
+- An instance started with `--experimental-no-edition-2024-for-settings`, or with the variable set, no longer starts: the option is unknown.
+- `update/facet/incremental.rs` stays, compiled for tests only: the facet search tests build their databases with it.
+- The crates `flatten-serde-json` and `json-depth-checker` stay in the workspace; no crate depends on them.
+- The grenad sorters of `update/new/` still get 5% of the indexing memory, a share chosen when the legacy indexer needed the rest. It is not measured again.

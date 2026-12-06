@@ -25,12 +25,13 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 17 | ZeroDB against LMDB | 2026-11-12 | Speed | Meilisearch v1.55.0 indexing 0.98×, search 1.00× | ZeroDB repository | [ZeroDB engine](Tests-ZeroDB-engine) |
 | 18 | ZeroDB hardening run | 2026-11-20 | Correctness | 1,185 tests and 6,793 crash cycles pass; 1 fuzz step failed on the runner | ZeroDB repository | [ZeroDB engine](Tests-ZeroDB-engine) |
 | 19 | Meilisearch v1.60.0 baseline in IRBench | 2026-11-06/07 | Relevance, speed | The reference for rows 5 and 6 | IRBench | [Search](Tests-Search-and-relevance) |
+| 20 | The legacy indexer is removed | 2026-12-06 | Correctness | milli, index-scheduler, dump and the `meilisearch` integration tests pass without it | Open, [#21](https://github.com/qdequele/LIRA/pull/21) | [Indexing](Tests-Indexing) |
 
 ## Where the tests ran
 
 | Machine | Used for |
 |---|---|
-| MacBook, Apple Silicon, 12 cores, macOS | Rows 1 to 3, 7 to 11, 15, 16. For rows 8 to 10 the machine was not idle |
+| MacBook, Apple Silicon, 12 cores, macOS | Rows 1 to 3, 7 to 11, 15, 16, 20. For rows 8 to 10 the machine was not idle |
 | AWS c7i.4xlarge, IRBench's reference profile | Rows 13 and 19 |
 | IRBench `local` profile (macOS, Docker) | Row 12 |
 | AWS c8g.xlarge (Graviton4), EBS gp3 | Row 17 |
@@ -50,6 +51,8 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 - Latency and throughput of `matchingStrategy: frequency`.
 - Memory while serving searches with rescoring.
 - CI time with the affected-crates selection.
+- Build time, binary size and CI time without the legacy indexer.
+- The 5% share of the indexing memory given to the grenad sorters, chosen for the legacy indexer.
 - The cost of stemming's `disableOnAttributes`.
 - Updates, deletions and settings changes with `byPosition`; dumps with `byPosition`.
 - A snapshot made on ZeroDB compared with one made on LMDB.
