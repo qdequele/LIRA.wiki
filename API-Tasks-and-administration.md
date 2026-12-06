@@ -1,6 +1,6 @@
 # Task and administration routes
 
-> Generated on 2026-12-06 from LIRA commit `fb7a9e806` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-06 from LIRA commit `231e23120` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
@@ -627,7 +627,7 @@ One of: integer | string
 
 | Field | Type | Default | LIRA | Description |
 |---|---|---|---|---|
-| `_meta` | null \| [McpClientMeta](#mcpclientmeta) |  |  | The _meta property used by the MCP protocol. |
+| `_meta` | [McpClientMeta](#mcpclientmeta) \| null |  |  | The _meta property used by the MCP protocol. |
 | `name` | string \| null |  |  | The tool name to call used by the MCP protocol. |
 | `arguments` | any |  |  | The arguments to give to the tool from the MCP protocol. |
 

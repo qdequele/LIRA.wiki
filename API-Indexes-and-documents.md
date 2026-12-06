@@ -1,6 +1,6 @@
 # Index and document routes
 
-> Generated on 2026-12-06 from LIRA commit `fb7a9e806` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-06 from LIRA commit `231e23120` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
@@ -321,7 +321,7 @@ Request body for updating an existing index
 |---|---|---|---|---|
 | `offset` | integer | `0` |  | Number of fields to skip. |
 | `limit` | integer | `20` |  | Maximum number of fields to return. |
-| `filter` | null \| [ListFieldsFilter](#listfieldsfilter) |  |  | Optional filter to restrict which fields are returned (e.g. by attribute patterns or by capability: displayed, searchable, sortable, filterable, etc.). |
+| `filter` | [ListFieldsFilter](#listfieldsfilter) \| null |  |  | Optional filter to restrict which fields are returned (e.g. by attribute patterns or by capability: displayed, searchable, sortable, filterable, etc.). |
 
 #### SwapIndexesPayload
 
@@ -371,7 +371,7 @@ Filter fields by attribute name patterns or by capability (displayed, searchable
 
 | Field | Type | Default | LIRA | Description |
 |---|---|---|---|---|
-| `attributePatterns` | null \| [AttributePatterns](#attributepatterns) |  |  | Only include fields whose names match these patterns (e.g. `["title", "desc*"]`). |
+| `attributePatterns` | [AttributePatterns](#attributepatterns) \| null |  |  | Only include fields whose names match these patterns (e.g. `["title", "desc*"]`). |
 | `displayed` | boolean \| null |  |  | Only include fields that are displayed (true) or not displayed (false) in search results. |
 | `searchable` | boolean \| null |  |  | Only include fields that are searchable (true) or not searchable (false). |
 | `sortable` | boolean \| null |  |  | Only include fields that are sortable (true) or not sortable (false). |

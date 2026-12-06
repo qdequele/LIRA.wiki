@@ -1,6 +1,6 @@
 # State of the API
 
-LIRA exposes the Meilisearch API of v1.60.0, plus what is listed on this page. State of 2026-12-06, LIRA `main` at `fb7a9e806`.
+LIRA exposes the Meilisearch API of v1.60.0, plus what is listed on this page. State of 2026-12-06, LIRA `main` at `231e23120`.
 
 ## How these pages are made
 
@@ -84,4 +84,6 @@ These do not show in the OpenAPI file.
 
 ## Not merged
 
-Three pull requests are open on 2026-12-06: [#17](https://github.com/qdequele/LIRA/pull/17), [#18](https://github.com/qdequele/LIRA/pull/18) and [#19](https://github.com/qdequele/LIRA/pull/19). #17 and #18 add or remove no route, setting or launch option. #17 changes TLS behaviour with its dependency updates: the server uses the aws-lc-rs provider, and outbound requests verify certificates with the platform verifier. #19 changes the CI and one file of milli's search; its effect on the API was not checked for this page.
+One pull request is open on 2026-12-06: [#34](https://github.com/qdequele/LIRA/pull/34). It adds two embedder settings, `quantization` (`none`, `binary` or `scalar`) and `oversampling` (1 to 100, 3 by default), and lets `rescore` work with scalar quantization. The generated pages do not list them yet.
+
+[#17](https://github.com/qdequele/LIRA/pull/17), [#18](https://github.com/qdequele/LIRA/pull/18) and [#19](https://github.com/qdequele/LIRA/pull/19) were merged on 2026-12-06 and add or remove no route, setting or launch option. #17 updates utoipa, which now writes nullable types as `Type | null` instead of `null | Type` on the generated pages. It also changes TLS behaviour: the server uses the aws-lc-rs provider, and outbound requests verify certificates with the platform verifier.

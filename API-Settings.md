@@ -1,6 +1,6 @@
 # Index settings
 
-> Generated on 2026-12-06 from LIRA commit `fb7a9e806` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-06 from LIRA commit `231e23120` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
@@ -27,19 +27,19 @@ Index settings: every option you can configure for search and index behavior.
 | `synonyms` | map of array of string \| null | `{}` |  | Pairs of words or phrases treated as equivalent for search. Key maps to an array of [synonyms](https://www.meilisearch.com/docs/learn/relevancy/synonyms). |
 | `distinctAttribute` | string \| null |  |  | Field whose value must be unique in the returned documents. One document per distinct value. |
 | `proximityPrecision` | `byWord` \| `byAttribute` \| `byPosition` **`LIRA only`** \| null | `"byWord"` |  | Precision for the proximity ranking rule and phrase search: `byWord` (exact distance) or `byAttribute` (same attribute). The description is Meilisearch's: LIRA adds a value. |
-| `typoTolerance` | null \| [TypoSettings](#typosettings) | `{"enabled": true, "minWordSizeForTypos": {"oneTypo": 5, "twoTypos": 9}, "disableOnWords": [], "disableOnAttributes": [], "disableOnNumbers": false}` |  | [Typo tolerance](https://www.meilisearch.com/docs/learn/relevancy/typo_tolerance_settings): enable/disable, minimum word length for typos, and where to disable it. |
-| `wordPosition` | null \| [WordPositionSettings](#wordpositionsettings) | `{"enabled": true}` |  | [Word position](https://www.meilisearch.com/docs/learn/relevancy/word_pisition_settings): enabled/disabled. |
-| `faceting` | null \| [FacetingSettings](#facetingsettings) | `{"maxValuesPerFacet": 100, "sortFacetValuesBy": {"*": "alpha"}}` |  | Related to [faceting](https://www.meilisearch.com/docs/learn/filtering_and_sorting/search_with_facet_filters): max facet values per facet and how facet values are sorted. |
-| `pagination` | null \| [PaginationSettings](#paginationsettings) | `{"maxTotalHits": 1000}` |  | Related to [pagination](https://www.meilisearch.com/docs/guides/front_end/pagination): maximum number of results a search can return. |
+| `typoTolerance` | [TypoSettings](#typosettings) \| null | `{"enabled": true, "minWordSizeForTypos": {"oneTypo": 5, "twoTypos": 9}, "disableOnWords": [], "disableOnAttributes": [], "disableOnNumbers": false}` |  | [Typo tolerance](https://www.meilisearch.com/docs/learn/relevancy/typo_tolerance_settings): enable/disable, minimum word length for typos, and where to disable it. |
+| `wordPosition` | [WordPositionSettings](#wordpositionsettings) \| null | `{"enabled": true}` |  | [Word position](https://www.meilisearch.com/docs/learn/relevancy/word_pisition_settings): enabled/disabled. |
+| `faceting` | [FacetingSettings](#facetingsettings) \| null | `{"maxValuesPerFacet": 100, "sortFacetValuesBy": {"*": "alpha"}}` |  | Related to [faceting](https://www.meilisearch.com/docs/learn/filtering_and_sorting/search_with_facet_filters): max facet values per facet and how facet values are sorted. |
+| `pagination` | [PaginationSettings](#paginationsettings) \| null | `{"maxTotalHits": 1000}` |  | Related to [pagination](https://www.meilisearch.com/docs/guides/front_end/pagination): maximum number of results a search can return. |
 | `embedders` | map of [EmbeddingSettings](#embeddingsettings) \| null | `{}` |  | [Embedders](https://www.meilisearch.com/docs/learn/ai_powered_search/getting_started_with_ai_search) used for semantic and [hybrid… |
 | `searchCutoffMs` | integer \| null |  |  | Maximum duration of a search in milliseconds. If reached, the search stops and returns results computed so far. When null, 1500 ms is used. |
 | `localizedAttributes` | array of [LocalizedAttributesRuleView](#localizedattributesruleview) \| null | `[]` |  | Locales and attribute patterns for [language-specific tokenization](https://www.meilisearch.com/docs/learn/resources/language). Affects searchable, filterable, and sortable attributes. |
 | `facetSearch` | boolean \| null | `true` |  | When true, [facet search](https://www.meilisearch.com/docs/learn/filtering_and_sorting/search_with_facet_filters) is enabled. When false, the facet-search endpoint is disabled. |
-| `prefixSearch` | null \| `indexingTime` \| `disabled` | `"indexingTime"` |  | When to compute prefix matches: `indexingTime` or `disabled`. `disabled` speeds up indexing but reduces relevancy. |
-| `stemming` | null \| [StemmingSettings](#stemmingsettings) | `{"enabled": false, "disableOnAttributes": []}` | **`LIRA only`** | Stemming: enable/disable it, and the attributes where it is disabled. Query words then also match the indexed words sharing their stem, e.g. `running` also matches `run` and `runs`. |
+| `prefixSearch` | `indexingTime` \| `disabled` \| null | `"indexingTime"` |  | When to compute prefix matches: `indexingTime` or `disabled`. `disabled` speeds up indexing but reduces relevancy. |
+| `stemming` | [StemmingSettings](#stemmingsettings) \| null | `{"enabled": false, "disableOnAttributes": []}` | **`LIRA only`** | Stemming: enable/disable it, and the attributes where it is disabled. Query words then also match the indexed words sharing their stem, e.g. `running` also matches `run` and `runs`. |
 | `experimentalStemmingRankAsExact` | boolean \| null | `false` | **`LIRA only`** | Experimental: when true, the words sharing their stem with a query word rank like the query word itself instead of like the words one typo away from it. |
 | `experimentalStemmingMaxVariants` | integer \| null | `50` | **`LIRA only`** | Experimental: the maximum number of words sharing its stem a query word is expanded with, between 1 and 100. When there are more, the words found in the most documents are kept. |
-| `chat` | null \| [ChatSettings](#chatsettings) | `{}` |  | [Chat (conversation)](https://www.meilisearch.com/docs/learn/chat/getting_started_with_chat) settings: index description, document template, and search parameters used when the LLM queries this index. |
+| `chat` | [ChatSettings](#chatsettings) \| null | `{}` |  | [Chat (conversation)](https://www.meilisearch.com/docs/learn/chat/getting_started_with_chat) settings: index description, document template, and search parameters used when the LLM queries this index. |
 
 #### FilterableAttributesRule
 
@@ -61,7 +61,7 @@ Typo tolerance: how spelling mistakes in queries are handled.
 | Field | Type | Default | LIRA | Description |
 |---|---|---|---|---|
 | `enabled` | boolean \| null | `true` |  | When true, typo tolerance is enabled. When false, only exact matches are returned. |
-| `minWordSizeForTypos` | null \| [MinWordSizeTyposSetting](#minwordsizetypossetting) | `{"oneTypo": 5, "twoTypos": 9}` |  | Minimum word length before typos are allowed. Contains `oneTypo` (min length for 1 typo) and `twoTypos` (min length for 2 typos). |
+| `minWordSizeForTypos` | [MinWordSizeTyposSetting](#minwordsizetypossetting) \| null | `{"oneTypo": 5, "twoTypos": 9}` |  | Minimum word length before typos are allowed. Contains `oneTypo` (min length for 1 typo) and `twoTypos` (min length for 2 typos). |
 | `disableOnWords` | array of string \| null | `[]` |  | Words for which typo tolerance is disabled. Use for brand names or terms that must match exactly. |
 | `disableOnAttributes` | array of string \| null | `[]` |  | Attributes for which typo tolerance is disabled. Those attributes only return exact matches. Useful for fields like product codes or IDs. |
 | `disableOnNumbers` | boolean \| null | `false` |  | When true, typo tolerance is disabled on numeric tokens. |
@@ -97,10 +97,10 @@ Embedder configuration for [AI-powered / hybrid search](https://www.meilisearch.
 
 | Field | Type | Default | LIRA | Description |
 |---|---|---|---|---|
-| `source` | null \| `openAi` \| `huggingFace` \| `ollama` \| `userProvided` \| `rest` \| `composite` | `"openAi"` |  | Embedding provider. |
+| `source` | `openAi` \| `huggingFace` \| `ollama` \| `userProvided` \| `rest` \| `composite` \| null | `"openAi"` |  | Embedding provider. |
 | `model` | string \| null |  |  | Model name. |
 | `revision` | string \| null |  |  | Model revision (e.g. Hugging Face commit SHA). |
-| `pooling` | null \| `useModel` \| `forceCls` \| `forceMean` | `"useModel"` |  | Pooling method when computing embedding locally. |
+| `pooling` | `useModel` \| `forceCls` \| `forceMean` \| null | `"useModel"` |  | Pooling method when computing embedding locally. |
 | `apiKey` | string \| null |  |  | API key sent to the embedder. |
 | `dimensions` | integer \| null |  |  | Number of dimensions of the embedding vectors. |
 | `binaryQuantized` | boolean \| null |  |  | When true, vectors are stored as 1-bit (smaller, faster, less precise). |
@@ -113,9 +113,9 @@ Embedder configuration for [AI-powered / hybrid search](https://www.meilisearch.
 | `request` | any |  |  | Request body template for `rest` embedder. |
 | `response` | any |  |  | Response template for `rest` embedder. |
 | `headers` | map of string \| null |  |  | Extra HTTP headers sent to the embedder. |
-| `searchEmbedder` | null \| [SubEmbeddingSettings](#subembeddingsettings) |  |  | Embedder used at search time when using a composite embedder. |
-| `indexingEmbedder` | null \| [SubEmbeddingSettings](#subembeddingsettings) |  |  | Embedder used at indexing time when using a composite embedder. |
-| `distribution` | null \| [DistributionShift](#distributionshift) |  |  | Affine transform (mean, sigma) applied to the semantic score to make it more comparable with the ranking score. |
+| `searchEmbedder` | [SubEmbeddingSettings](#subembeddingsettings) \| null |  |  | Embedder used at search time when using a composite embedder. |
+| `indexingEmbedder` | [SubEmbeddingSettings](#subembeddingsettings) \| null |  |  | Embedder used at indexing time when using a composite embedder. |
+| `distribution` | [DistributionShift](#distributionshift) \| null |  |  | Affine transform (mean, sigma) applied to the semantic score to make it more comparable with the ranking score. |
 
 #### LocalizedAttributesRuleView
 
@@ -146,7 +146,7 @@ Stemming: query words also match the indexed words sharing their stem.
 | `description` | string \| null | `""` |  | Index description shown to the LLM so it can decide when and how to query this index. |
 | `documentTemplate` | string \| null |  |  | Liquid template that defines the text sent to the LLM for each document. |
 | `documentTemplateMaxBytes` | integer \| null | `400` |  | Maximum size in bytes of the rendered document template. Longer text is truncated. |
-| `searchParameters` | null \| [ChatSearchParams](#chatsearchparams) | `{}` |  | Search parameters used when the LLM queries this index (`hybrid`, `limit`, `sort`, `distinct`, etc.). |
+| `searchParameters` | [ChatSearchParams](#chatsearchparams) \| null | `{}` |  | Search parameters used when the LLM queries this index (`hybrid`, `limit`, `sort`, `distinct`, etc.). |
 
 #### FilterableAttributesPatterns
 
@@ -172,10 +172,10 @@ Sub-embedder config for composite embedders. Used by `indexingEmbedder` (vectori
 
 | Field | Type | Default | LIRA | Description |
 |---|---|---|---|---|
-| `source` | null \| `openAi` \| `huggingFace` \| `ollama` \| `userProvided` \| `rest` \| `composite` | `"openAi"` |  | Embedding provider. |
+| `source` | `openAi` \| `huggingFace` \| `ollama` \| `userProvided` \| `rest` \| `composite` \| null | `"openAi"` |  | Embedding provider. |
 | `model` | string \| null |  |  | Model name. |
 | `revision` | string \| null |  |  | Model revision (e.g. Hugging Face commit SHA). |
-| `pooling` | null \| `useModel` \| `forceCls` \| `forceMean` | `"useModel"` |  | Pooling method when computing embedding locally. |
+| `pooling` | `useModel` \| `forceCls` \| `forceMean` \| null | `"useModel"` |  | Pooling method when computing embedding locally. |
 | `apiKey` | string \| null |  |  | API key sent to the embedder. |
 | `dimensions` | integer \| null |  |  | Number of dimensions of the embedding vectors. |
 | `documentTemplate` | string \| null |  |  | [Liquid template](https://shopify.github.io/liquid/) to build the text sent to the embedder for each document. |
@@ -202,13 +202,13 @@ Search parameters applied when the LLM queries this index.
 
 | Field | Type | Default | LIRA | Description |
 |---|---|---|---|---|
-| `hybrid` | null \| [HybridQuery](#hybridquery) |  |  | Hybrid search: mix of keyword and semantic search. Requires an embedder (set via `embedder` and optionally `semanticRatio`). |
+| `hybrid` | [HybridQuery](#hybridquery) \| null |  |  | Hybrid search: mix of keyword and semantic search. Requires an embedder (set via `embedder` and optionally `semanticRatio`). |
 | `limit` | integer \| null |  |  | Maximum number of documents returned per search performed by the LLM. |
 | `sort` | array of string \| null |  |  | Sort order: array of strings like `attribute:asc` or `attribute:desc`. |
 | `distinct` | string \| null |  |  | Attribute used to return at most one document per distinct value. |
-| `matchingStrategy` | null \| `last` \| `all` \| `frequency` |  |  | How query terms are matched: `last`, `all`, or `frequency`. |
+| `matchingStrategy` | `last` \| `all` \| `frequency` \| null |  |  | How query terms are matched: `last`, `all`, or `frequency`. |
 | `attributesToSearchOn` | array of string \| null |  |  | Attributes on which to run the search. If unset, all searchable attributes are used. |
-| `rankingScoreThreshold` | null \| number |  |  | Minimum ranking score (0.0–1.0) for a document to be included. Lower scores are excluded. |
+| `rankingScoreThreshold` | number \| null |  |  | Minimum ranking score (0.0–1.0) for a document to be included. Lower scores are excluded. |
 
 #### FilterableAttributesFeatures
 
@@ -1359,7 +1359,7 @@ Configuration for one [embedder](https://www.meilisearch.com/docs/learn/ai_power
 
 | Field | Type | Default | LIRA | Description |
 |---|---|---|---|---|
-| `inner` | null \| object |  |  | Embedder configuration for [AI-powered / hybrid search](https://www.meilisearch.com/docs/learn/ai_powered_search/getting_started_with_ai_search). |
+| `inner` | object \| null |  |  | Embedder configuration for [AI-powered / hybrid search](https://www.meilisearch.com/docs/learn/ai_powered_search/getting_started_with_ai_search). |
 
 #### RankingRuleView
 

@@ -1,6 +1,6 @@
 # Search routes
 
-> Generated on 2026-12-06 from LIRA commit `fb7a9e806` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-06 from LIRA commit `231e23120` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
@@ -332,21 +332,21 @@ Parameters:
 | `filter` | any |  |  | A [filter](https://www.meilisearch.com/docs/learn/filtering_and_sorting/filter_search_results) expression to narrow results. |
 | `sort` | array of string \| null |  |  | Sort results by one or more attributes and their order. |
 | `distinct` | string \| null |  |  | Return only one document per distinct value of the given attribute (e.g. deduplicate by product_id). |
-| `facets` | null \| [AttributePatterns](#attributepatterns) |  |  | Return the count of matches per facet value for the listed attributes. |
+| `facets` | [AttributePatterns](#attributepatterns) \| null |  |  | Return the count of matches per facet value for the listed attributes. |
 | `matchingStrategy` | `last` \| `all` \| `frequency` | `"frequency"` | **`LIRA changed`** Meilisearch: `"last"` | How to match query terms when there are not enough results to satisfy `limit`. |
 | `attributesToSearchOn` | array of string \| null |  |  | Restrict the search to the listed attributes only. |
 | `rankingScoreThreshold` | number \| null |  |  | Stop the search at the first document whose [ranking score](https://www.meilisearch.com/docs/learn/relevancy/ranking_score) is below this value (between 0.0 and 1.0). All the documents after this document are excluded… |
 | `locales` | array of `af` \| `ak` \| `am` \| `ar` \| `az` \| `be` \| `bn` \| `bg` \| `ca` \| `cs` \| `da` \| `de` \| `cy` \| `el` \| `en` \| `eo` \| `et` \| `fi` \| `fr` \| `gu` \| `he` \| `hi` \| `hr` \| `hu` \| `hy` \| `id` \| `it` \| `jv` \| `ja` \| `kn` \| `ka` \| `km` \| `ko` \| `la` \| `lv` \| `lt` \| `ml` \| `mr` \| `mk` \| `my` \| `ne` \| `nl` \| `nb` \| `or` \| `pa` \| `fa` \| `pl` \| `pt` \| `ro` \| `ru` \| `si` \| `sk` \| `sl` \| `sn` \| `es` \| `sr` \| `sv` \| `ta` \| `te` \| `tl` \| `th` \| `tk` \| `tr` \| `uk` \| `ur` \| `uz` \| `vi` \| `yi` \| `zh` \| `zu` \| `afr` \| `aka` \| `amh` \| `ara` \| `aze` \| `bel` \| `ben` \| `bul` \| `cat` \| `ces` \| `dan` \| `deu` \| `cym` \| `ell` \| `eng` \| `epo` \| `est` \| `fin` \| `fra` \| `guj` \| `heb` \| `hin` \| `hrv` \| `hun` \| `hye` \| `ind` \| `ita` \| `jav` \| `jpn` \| `kan` \| `kat` \| `khm` \| `kor` \| `lat` \| `lav` \| `lit` \| `mal` \| `mar` \| `mkd` \| `mya` \| `nep` \| `nld` \| `nob` \| `ori` \| `pan` \| `pes` \| `pol` \| `por` \| `ron` \| `rus` \| `sin` \| `slk` \| `slv` \| `sna` \| `spa` \| `srp` \| `swe` \| `tam` \| `tel` \| `tgl` \| `tha` \| `tuk` \| `tur` \| `ukr` \| `urd` \| `uzb` \| `vie` \| `yid` \| `zho` \| `zul` \| `cmn` \| null |  |  | Explicitly specify the language(s) of the query. |
-| `hybrid` | null \| [HybridQuery](#hybridquery) |  |  | [Hybrid search](https://www.meilisearch.com/docs/learn/ai_powered_search/getting_started_with_ai_search), which combines keyword and semantic search. |
+| `hybrid` | [HybridQuery](#hybridquery) \| null |  |  | [Hybrid search](https://www.meilisearch.com/docs/learn/ai_powered_search/getting_started_with_ai_search), which combines keyword and semantic search. |
 | `vector` | array of number \| null |  |  | Custom query vector for [vector or hybrid search](https://www.meilisearch.com/docs/learn/ai_powered_search/getting_started_with_ai_search). |
 | `retrieveVectors` | boolean | `false` |  | When true, the response includes document and query embeddings in each hit's `_vectors` field. |
 | `media` | any |  |  | For [multimodal search](https://www.meilisearch.com/docs/learn/ai_powered_search/image_search_with_multimodal_embeddings): provide data (e.g. image, text) that populates a single search fragment configured in index… |
-| `personalize` | null \| [Personalize](#personalize) |  |  | [Personalized search](https://www.meilisearch.com/docs/learn/personalization/making_personalized_search_queries): provide an object with a `userContext` field (a string describing the user, e.g. preferences or behavior). |
+| `personalize` | [Personalize](#personalize) \| null |  |  | [Personalized search](https://www.meilisearch.com/docs/learn/personalization/making_personalized_search_queries): provide an object with a `userContext` field (a string describing the user, e.g. preferences or behavior). |
 | `useNetwork` | boolean \| null |  |  | Requires the `network` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features). |
 | `showRankingScore` | boolean | `false` |  | When true, each document includes a `_rankingScore` between 0.0 and 1.0; a higher value means the document is more relevant. |
 | `showRankingScoreDetails` | boolean | `false` |  | When true, each document includes `_rankingScoreDetails`, which breaks down the score contribution of each [ranking rule](https://www.meilisearch.com/docs/learn/relevancy/ranking_rules). |
 | `showPerformanceDetails` | boolean | `false` |  | When true, the response includes a `performanceDetails` object with a timing breakdown of the query processing. |
-| `inlineRule` | null \| [InlineDynamicSearchRule](#inlinedynamicsearchrule) |  |  | An inline search rule to apply to this query. |
+| `inlineRule` | [InlineDynamicSearchRule](#inlinedynamicsearchrule) \| null |  |  | An inline search rule to apply to this query. |
 
 #### FederatedSearch
 
@@ -355,7 +355,7 @@ Request body for federated multi-search across multiple indexes.
 | Field | Type | Default | LIRA | Description |
 |---|---|---|---|---|
 | `queries` (required) | array of [SearchQueryWithIndex](#searchquerywithindex) |  |  | An array of search queries to execute. Each query can target a different index and have its own parameters. When `federation` is `null`, results are returned separately for each query. When `federation` is set, results… |
-| `federation` | null \| [Federation](#federation) |  |  | Configuration for combining results from multiple queries into a single response. When set, results are merged and ranked together. When `null`, each query's results are returned separately in an array. |
+| `federation` | [Federation](#federation) \| null |  |  | Configuration for combining results from multiple queries into a single response. When set, results are merged and ranked together. When `null`, each query's results are returned separately in an array. |
 
 #### FacetSearchQuery
 
@@ -368,7 +368,7 @@ Request body for searching facet values
 | `q` | string \| null |  |  | Query string to filter the underlying documents before computing facet values. This affects which facet values appear and their counts, but does not filter the facet values themselves. |
 | `vector` | array of number \| null |  |  | Custom query vector for semantic search |
 | `media` | any |  |  | Multimodal content for AI-powered search |
-| `hybrid` | null \| [HybridQuery](#hybridquery) |  |  | Hybrid search configuration that combines keyword search with semantic (vector) search. |
+| `hybrid` | [HybridQuery](#hybridquery) \| null |  |  | Hybrid search configuration that combines keyword search with semantic (vector) search. |
 | `filter` | any |  |  | Filter expression to restrict which documents are considered when computing facet values. Attributes must be in `filterableAttributes` before they can be used in filters. |
 | `matchingStrategy` | `last` \| `all` \| `frequency` | `"frequency"` | **`LIRA changed`** Meilisearch: `"last"` | Strategy used to match query terms |
 | `attributesToSearchOn` | array of string \| null |  |  | Restrict search to specified attributes |
@@ -401,7 +401,7 @@ Request body for similar document search
 |---|---|---|---|---|
 | `offset` | integer | `0` |  | Number of rules to skip. |
 | `limit` | integer | `20` |  | Maximum number of rules to return. |
-| `filter` | null \| [ListRulesFilter](#listrulesfilter) |  |  | Optional filter to restrict which rules are returned (e.g. by attribute patterns or by properties like if the rule is active or not) |
+| `filter` | [ListRulesFilter](#listrulesfilter) \| null |  |  | Optional filter to restrict which rules are returned (e.g. by attribute patterns or by properties like if the rule is active or not) |
 | `showTarget` | boolean | `false` |  | Show the target state of the dynamic search rules. |
 
 #### DynamicSearchRuleUpdateRequest
@@ -411,15 +411,15 @@ Request body for similar document search
 | `description` | string \| null |  |  | Human-readable description of the dynamic search rule. |
 | `precedence` | integer \| null |  |  | Precedence of the dynamic search rule. Lower numeric values take precedence over higher ones. If omitted, the rule is treated as having the lowest precedence. This precedence is used to resolve conflicts between… |
 | `active` | boolean \| null |  |  | Whether the dynamic search rule is active. |
-| `conditions` | null \| [Conditions](#conditions) |  |  | Conditions that must match before the dynamic search rule applies. |
-| `actions` | null \| [RuleActions](#ruleactions) |  |  | Actions to apply when the dynamic search rule matches. |
+| `conditions` | [Conditions](#conditions) \| null |  |  | Conditions that must match before the dynamic search rule applies. |
+| `actions` | [RuleActions](#ruleactions) \| null |  |  | Actions to apply when the dynamic search rule matches. |
 
 #### RenderQuery
 
 | Field | Type | Default | LIRA | Description |
 |---|---|---|---|---|
 | `template` (required) | [RenderQueryTemplate](#renderquerytemplate) |  |  | Template/fragment to fetch for rendering. |
-| `input` | null \| [RenderQueryInput](#renderqueryinput) |  |  | Input for the template to fetch. |
+| `input` | [RenderQueryInput](#renderqueryinput) \| null |  |  | Input for the template to fetch. |
 
 #### CreateChatCompletionRequest
 
@@ -430,7 +430,7 @@ A chat completion request compatible with the OpenAI API.
 | `messages` (required) | array of [ChatCompletionRequestMessage](#chatcompletionrequestmessage) |  |  | A list of messages comprising the conversation so far. Depending on the [model](https://platform.openai.com/docs/models) you use, different message types (modalities) are supported, like… |
 | `model` (required) | string |  |  | ID of the model to use. See the [model endpoint compatibility](https://platform.openai.com/docs/models#model-endpoint-compatibility) table for details on which models work with the Chat API. |
 | `store` | boolean \| null |  |  | Whether or not to store the output of this chat completion request |
-| `reasoning_effort` | null \| `low` \| `medium` \| `high` |  |  | **o1 models only** |
+| `reasoning_effort` | `low` \| `medium` \| `high` \| null |  |  | **o1 models only** |
 | `metadata` | any |  |  | Developer-defined tags and values used for filtering completions in the [dashboard](https://platform.openai.com/chat-completions). |
 | `frequency_penalty` | number \| null |  |  | Number between -2.0 and 2.0. Positive values penalize new tokens based on their existing frequency in the text so far, decreasing the model's likelihood to repeat the same line verbatim. |
 | `logit_bias` | map of any \| null |  |  | Modify the likelihood of specified tokens appearing in the completion. |
@@ -440,22 +440,22 @@ A chat completion request compatible with the OpenAI API.
 | `max_completion_tokens` | integer \| null |  |  | An upper bound for the number of tokens that can be generated for a completion, including visible output tokens and [reasoning tokens](https://platform.openai.com/docs/guides/reasoning). |
 | `n` | integer \| null |  |  | How many chat completion choices to generate for each input message. Note that you will be charged based on the number of generated tokens across all of the choices. Keep `n` as `1` to minimize costs. |
 | `modalities` | array of `text` \| `audio` \| null |  |  | Output types that you would like the model to generate for this request. Most models are capable of generating text, which is the default: `["text"]`. |
-| `prediction` | null \| [PredictionContent](#predictioncontent) |  |  | Configuration for a [Predicted Output](https://platform.openai.com/docs/guides/predicted-outputs),which can greatly improve response times when large parts of the model response are known ahead of time. This is most… |
-| `audio` | null \| [ChatCompletionAudio](#chatcompletionaudio) |  |  | Parameters for audio output. Required when audio output is requested with `modalities: ["audio"]`. [Learn more](https://platform.openai.com/docs/guides/audio). |
+| `prediction` | [PredictionContent](#predictioncontent) \| null |  |  | Configuration for a [Predicted Output](https://platform.openai.com/docs/guides/predicted-outputs),which can greatly improve response times when large parts of the model response are known ahead of time. This is most… |
+| `audio` | [ChatCompletionAudio](#chatcompletionaudio) \| null |  |  | Parameters for audio output. Required when audio output is requested with `modalities: ["audio"]`. [Learn more](https://platform.openai.com/docs/guides/audio). |
 | `presence_penalty` | number \| null |  |  | Number between -2.0 and 2.0. Positive values penalize new tokens based on whether they appear in the text so far, increasing the model's likelihood to talk about new topics. |
-| `response_format` | null \| [ResponseFormat](#responseformat) |  |  | An object specifying the format that the model must output. Compatible with [GPT-4o](https://platform.openai.com/docs/models/gpt-4o), [GPT-4o mini](https://platform.openai.com/docs/models/gpt-4o-mini), [GPT-4… |
+| `response_format` | [ResponseFormat](#responseformat) \| null |  |  | An object specifying the format that the model must output. Compatible with [GPT-4o](https://platform.openai.com/docs/models/gpt-4o), [GPT-4o mini](https://platform.openai.com/docs/models/gpt-4o-mini), [GPT-4… |
 | `seed` | integer \| null |  |  | This feature is in Beta. If specified, our system will make a best effort to sample deterministically, such that repeated requests with the same `seed` and parameters should return the same result. Determinism is not… |
-| `service_tier` | null \| `auto` \| `default` |  |  | Specifies the latency tier to use for processing the request. This parameter is relevant for customers subscribed to the scale tier service: - If set to 'auto', the system will utilize scale tier credits until they are… |
-| `stop` | null \| [Stop](#stop) |  |  | Up to 4 sequences where the API will stop generating further tokens. |
+| `service_tier` | `auto` \| `default` \| null |  |  | Specifies the latency tier to use for processing the request. This parameter is relevant for customers subscribed to the scale tier service: - If set to 'auto', the system will utilize scale tier credits until they are… |
+| `stop` | [Stop](#stop) \| null |  |  | Up to 4 sequences where the API will stop generating further tokens. |
 | `stream` | boolean \| null |  |  | If set, partial message deltas will be sent, like in ChatGPT. Tokens will be sent as data-only [server-sent… |
-| `stream_options` | null \| [ChatCompletionStreamOptions](#chatcompletionstreamoptions) |  |  | Options for streaming response. Only set this when you set `stream: true`. |
+| `stream_options` | [ChatCompletionStreamOptions](#chatcompletionstreamoptions) \| null |  |  | Options for streaming response. Only set this when you set `stream: true`. |
 | `temperature` | number \| null |  |  | What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic. |
 | `top_p` | number \| null |  |  | An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability… |
 | `tools` | array of [ChatCompletionTool](#chatcompletiontool) \| null |  |  | A list of tools the model may call. Currently, only functions are supported as a tool. Use this to provide a list of functions the model may generate JSON inputs for. A max of 128 functions are supported. |
-| `tool_choice` | null \| [ChatCompletionToolChoiceOption](#chatcompletiontoolchoiceoption) |  |  | Controls which (if any) tool is called by the model. `none` means the model will not call any tool and instead generates a message. `auto` means the model can pick between generating a message or calling one or more… |
+| `tool_choice` | [ChatCompletionToolChoiceOption](#chatcompletiontoolchoiceoption) \| null |  |  | Controls which (if any) tool is called by the model. `none` means the model will not call any tool and instead generates a message. `auto` means the model can pick between generating a message or calling one or more… |
 | `parallel_tool_calls` | boolean \| null |  |  | Whether to enable [parallel function calling](https://platform.openai.com/docs/guides/function-calling/parallel-function-calling) during tool use. |
 | `user` | string \| null |  |  | A unique identifier representing your end-user, which can help OpenAI to monitor and detect abuse. [Learn more](https://platform.openai.com/docs/guides/safety-best-practices#end-user-ids). |
-| `function_call` | null \| [ChatCompletionFunctionCall](#chatcompletionfunctioncall) |  |  | Deprecated in favor of `tool_choice`. |
+| `function_call` | [ChatCompletionFunctionCall](#chatcompletionfunctioncall) \| null |  |  | Deprecated in favor of `tool_choice`. |
 | `functions` | array of [ChatCompletionFunctions](#chatcompletionfunctions) \| null |  |  | Deprecated in favor of `tools`. |
 
 #### ChatWorkspaceSettings
@@ -464,14 +464,14 @@ Settings for a chat workspace
 
 | Field | Type | Default | LIRA | Description |
 |---|---|---|---|---|
-| `source` | null \| `openAi` \| `mistral` \| `azureOpenAi` \| `vLlm` |  |  | LLM provider to use for chat completions |
+| `source` | `openAi` \| `mistral` \| `azureOpenAi` \| `vLlm` \| null |  |  | LLM provider to use for chat completions |
 | `orgId` | string \| null |  |  | Organization ID for the LLM provider |
 | `projectId` | string \| null |  |  | Project ID for the LLM provider |
 | `apiVersion` | string \| null |  |  | API version for the LLM provider |
 | `deploymentId` | string \| null |  |  | Deployment ID for Azure OpenAI |
 | `baseUrl` | string \| null |  |  | Base URL for the LLM API |
 | `apiKey` | string \| null |  |  | API key for authentication with the LLM provider |
-| `prompts` | null \| object |  |  | Custom prompts for chat completions |
+| `prompts` | object \| null |  |  | Custom prompts for chat completions |
 
 #### AttributePatterns
 
@@ -504,7 +504,7 @@ Configuration for [personalized search](https://www.meilisearch.com/docs/learn/p
 | `precedence` | integer \| null |  |  |  |
 | `active` | boolean | `true` |  |  |
 | `conditions` | [Conditions](#conditions) | `{}` |  |  |
-| `actions` | [RuleActions](#ruleactions) | `{}` |  |  |
+| `actions` | [RuleActions](#ruleactions) | `{}` |  | List of actions to apply when this rule is active for the query. |
 
 #### SearchQueryWithIndex
 
@@ -529,22 +529,22 @@ A `SearchQuery` + an index UID and optional FederationOptions.
 | `filter` | any |  |  | Filter queries by an attribute's value |
 | `sort` | array of string \| null |  |  | Sort search results by an attribute's value |
 | `distinct` | string \| null |  |  | Restrict search to documents with unique values of specified attribute |
-| `facets` | null \| [AttributePatterns](#attributepatterns) |  |  | Display the count of matches per facet |
+| `facets` | [AttributePatterns](#attributepatterns) \| null |  |  | Display the count of matches per facet |
 | `matchingStrategy` | `last` \| `all` \| `frequency` | `"frequency"` | **`LIRA changed`** Meilisearch: `"last"` | Strategy used to match query terms within documents |
 | `attributesToSearchOn` | array of string \| null |  |  | Restrict search to the specified attributes |
 | `rankingScoreThreshold` | number \| null |  |  | Stop the search at the first document whose [ranking score](https://www.meilisearch.com/docs/learn/relevancy/ranking_score) is below this value (between 0.0 and 1.0). All the documents after this document are excluded… |
 | `locales` | array of `af` \| `ak` \| `am` \| `ar` \| `az` \| `be` \| `bn` \| `bg` \| `ca` \| `cs` \| `da` \| `de` \| `cy` \| `el` \| `en` \| `eo` \| `et` \| `fi` \| `fr` \| `gu` \| `he` \| `hi` \| `hr` \| `hu` \| `hy` \| `id` \| `it` \| `jv` \| `ja` \| `kn` \| `ka` \| `km` \| `ko` \| `la` \| `lv` \| `lt` \| `ml` \| `mr` \| `mk` \| `my` \| `ne` \| `nl` \| `nb` \| `or` \| `pa` \| `fa` \| `pl` \| `pt` \| `ro` \| `ru` \| `si` \| `sk` \| `sl` \| `sn` \| `es` \| `sr` \| `sv` \| `ta` \| `te` \| `tl` \| `th` \| `tk` \| `tr` \| `uk` \| `ur` \| `uz` \| `vi` \| `yi` \| `zh` \| `zu` \| `afr` \| `aka` \| `amh` \| `ara` \| `aze` \| `bel` \| `ben` \| `bul` \| `cat` \| `ces` \| `dan` \| `deu` \| `cym` \| `ell` \| `eng` \| `epo` \| `est` \| `fin` \| `fra` \| `guj` \| `heb` \| `hin` \| `hrv` \| `hun` \| `hye` \| `ind` \| `ita` \| `jav` \| `jpn` \| `kan` \| `kat` \| `khm` \| `kor` \| `lat` \| `lav` \| `lit` \| `mal` \| `mar` \| `mkd` \| `mya` \| `nep` \| `nld` \| `nob` \| `ori` \| `pan` \| `pes` \| `pol` \| `por` \| `ron` \| `rus` \| `sin` \| `slk` \| `slv` \| `sna` \| `spa` \| `srp` \| `swe` \| `tam` \| `tel` \| `tgl` \| `tha` \| `tuk` \| `tur` \| `ukr` \| `urd` \| `uzb` \| `vie` \| `yid` \| `zho` \| `zul` \| `cmn` \| null |  |  | Languages to use for query tokenization |
-| `hybrid` | null \| [HybridQuery](#hybridquery) |  |  | Hybrid search configuration combining keyword and semantic search. |
+| `hybrid` | [HybridQuery](#hybridquery) \| null |  |  | Hybrid search configuration combining keyword and semantic search. |
 | `vector` | array of number \| null |  |  | Search using a custom query vector |
 | `retrieveVectors` | boolean | `false` |  | Return document and query vector data |
 | `media` | any |  |  | Perform AI-powered search queries with multimodal content |
-| `personalize` | null \| [Personalize](#personalize) |  |  | Personalize search results |
+| `personalize` | [Personalize](#personalize) \| null |  |  | Personalize search results |
 | `useNetwork` | boolean \| null |  |  | Requires the `network` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features). |
 | `showRankingScore` | boolean | `false` |  | Display the global ranking score of a document |
 | `showRankingScoreDetails` | boolean | `false` |  | Adds a detailed global ranking score field |
 | `showPerformanceDetails` | boolean \| null |  |  | Adds a detailed performance details field |
-| `federationOptions` | null \| [FederationOptions](#federationoptions) |  |  | Federation options for multi-index search |
-| `inlineRule` | null \| [InlineDynamicSearchRule](#inlinedynamicsearchrule) |  |  | An inline search rule to apply to this query. |
+| `federationOptions` | [FederationOptions](#federationoptions) \| null |  |  | Federation options for multi-index search |
+| `inlineRule` | [InlineDynamicSearchRule](#inlinedynamicsearchrule) \| null |  |  | An inline search rule to apply to this query. |
 
 #### Federation
 
@@ -557,10 +557,10 @@ Configuration for federated multi-search
 | `page` | integer \| null |  |  |  |
 | `hitsPerPage` | integer \| null |  |  |  |
 | `facetsByIndex` | map of [AttributePatterns](#attributepatterns) | `{}` |  | Facets to retrieve per index |
-| `mergeFacets` | null \| [MergeFacets](#mergefacets) |  |  | Options for merging facets from multiple indexes |
+| `mergeFacets` | [MergeFacets](#mergefacets) \| null |  |  | Options for merging facets from multiple indexes |
 | `distinct` | string \| null |  |  | Restrict search to documents with unique values of the specified attribute across all queries. |
 | `showPerformanceDetails` | boolean | `false` |  | Whether to include performance details in the response |
-| `personalize` | null \| [Personalize](#personalize) |  |  | Personalize search results |
+| `personalize` | [Personalize](#personalize) \| null |  |  | Personalize search results |
 
 #### ListRulesFilter
 
@@ -573,9 +573,9 @@ Configuration for federated multi-search
 
 | Field | Type | Default | LIRA | Description |
 |---|---|---|---|---|
-| `time` | null \| [TimeCondition](#timecondition) |  |  | Time range where the rule is active |
-| `query` | null \| [QueryCondition](#querycondition) |  |  | Conditions on the search query that determines whether the rule is active |
-| `filter` | null \| [FilterCondition](#filtercondition) |  |  | Conditions on the values matching the filter of the search query that determines whether the rule is active |
+| `time` | [TimeCondition](#timecondition) \| null |  |  | Time range where the rule is active |
+| `query` | [QueryCondition](#querycondition) \| null |  |  | Conditions on the search query that determines whether the rule is active |
+| `filter` | [FilterCondition](#filtercondition) \| null |  |  | Conditions on the values matching the filter of the search query that determines whether the rule is active |
 
 #### RuleActions
 
@@ -591,7 +591,7 @@ List of actions to apply when this rule is active for the query.
 | Field | Type | Default | LIRA | Description |
 |---|---|---|---|---|
 | `kind` (required) | `documentTemplate` \| `chatDocumentTemplate` \| `indexingFragment` \| `searchFragment` \| `inlineDocumentTemplate` \| `inlineFragment` |  |  | Kind of template or fragment to fetch. |
-| `indexUid` | null \| string |  |  | Index to fetch the template or fragment from. |
+| `indexUid` | string \| null |  |  | Index to fetch the template or fragment from. |
 | `embedder` | string \| null |  |  | Embedder to fetch the template or fragment from. |
 | `fragment` | string \| null |  |  | Name of the fragment to fetch. |
 | `inline` | any |  |  | Inline value of the template or fragment. |
@@ -602,7 +602,7 @@ List of actions to apply when this rule is active for the query.
 | Field | Type | Default | LIRA | Description |
 |---|---|---|---|---|
 | `kind` (required) | `indexDocument` \| `inlineDocument` \| `inlineSearch` |  |  |  |
-| `indexUid` | null \| string |  |  |  |
+| `indexUid` | string \| null |  |  |  |
 | `id` | string \| null |  |  |  |
 | `inline` | any |  |  |  |
 
@@ -796,12 +796,12 @@ An assistant message in the conversation, possibly including tool calls.
 
 | Field | Type | Default | LIRA | Description |
 |---|---|---|---|---|
-| `content` | null \| [ChatCompletionRequestAssistantMessageContent](#chatcompletionrequestassistantmessagecontent) |  |  | The contents of the assistant message. Required unless `tool_calls` or `function_call` is specified. |
+| `content` | [ChatCompletionRequestAssistantMessageContent](#chatcompletionrequestassistantmessagecontent) \| null |  |  | The contents of the assistant message. Required unless `tool_calls` or `function_call` is specified. |
 | `refusal` | string \| null |  |  | The refusal message by the assistant. |
 | `name` | string \| null |  |  | An optional name for the participant. Provides the model information to differentiate between participants of the same role. |
-| `audio` | null \| [ChatCompletionRequestAssistantMessageAudio](#chatcompletionrequestassistantmessageaudio) |  |  | Data about a previous audio response from the model. [Learn more](https://platform.openai.com/docs/guides/audio). |
+| `audio` | [ChatCompletionRequestAssistantMessageAudio](#chatcompletionrequestassistantmessageaudio) \| null |  |  | Data about a previous audio response from the model. [Learn more](https://platform.openai.com/docs/guides/audio). |
 | `tool_calls` | array of [ChatCompletionMessageToolCall](#chatcompletionmessagetoolcall) \| null |  |  |  |
-| `function_call` | null \| [FunctionCall](#functioncall) |  |  | Deprecated and replaced by `tool_calls`. The name and arguments of a function that should be called, as generated by the model. |
+| `function_call` | [FunctionCall](#functioncall) \| null |  |  | Deprecated and replaced by `tool_calls`. The name and arguments of a function that should be called, as generated by the model. |
 
 #### ChatCompletionRequestToolMessage
 
@@ -897,7 +897,7 @@ A tool call generated by the model.
 | Field | Type | Default | LIRA | Description |
 |---|---|---|---|---|
 | `id` (required) | string |  |  | The ID of the tool call. |
-| `type` | null \| `function` |  |  | The type of the tool. Currently, only `function` is supported. |
+| `type` | `function` \| null |  |  | The type of the tool. Currently, only `function` is supported. |
 | `function` (required) | [FunctionCall](#functioncall) |  |  | The function that the model called. |
 
 #### FunctionCall
@@ -986,7 +986,7 @@ An image URL with optional detail level.
 | Field | Type | Default | LIRA | Description |
 |---|---|---|---|---|
 | `url` (required) | string |  |  | Either a URL of the image or the base64 encoded image data. |
-| `detail` | null \| `auto` \| `low` \| `high` |  |  | Specifies the detail level of the image. Learn more in the [Vision guide](https://platform.openai.com/docs/guides/vision/low-or-high-fidelity-image-understanding). |
+| `detail` | `auto` \| `low` \| `high` \| null |  |  | Specifies the detail level of the image. Learn more in the [Vision guide](https://platform.openai.com/docs/guides/vision/low-or-high-fidelity-image-understanding). |
 
 #### InputAudio
 

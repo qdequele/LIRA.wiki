@@ -4,13 +4,13 @@
 |---|---|---|---|
 | Rescoring, recall on synthetic vectors | 2026-12-05 | recall@10 0.162 → 0.343 at the default 3× oversampling | Merged, [#12](https://github.com/qdequele/LIRA/pull/12) |
 | Rescoring, relevance in IRBench | 2026-12-05 | 93 to 100% of the nDCG@10 lost to binary quantization is recovered | Merged, [#12](https://github.com/qdequele/LIRA/pull/12) |
-| Rescoring, latency and disk in IRBench | 2026-12-05/06 | +0 to 8% p50 over binary quantization; the index is as large as a float one | Results in [#18](https://github.com/qdequele/LIRA/pull/18), open |
+| Rescoring, latency and disk in IRBench | 2026-12-05/06 | +0 to 8% p50 over binary quantization; the index is as large as a float one | Merged, [#18](https://github.com/qdequele/LIRA/pull/18) |
 
 The storage layouts tried for vectors in ZeroDB are on [Tests: ZeroDB engine](Tests-ZeroDB-engine).
 
 ## Rescoring binary-quantized vector search
 
-The code merged on 2026-12-05 in [#12](https://github.com/qdequele/LIRA/pull/12). The text below is the entry of `CHANGES.md` as [#18](https://github.com/qdequele/LIRA/pull/18) leaves it: that pull request, still open, adds the latency and disk results.
+The code merged on 2026-12-05 in [#12](https://github.com/qdequele/LIRA/pull/12). Its latency and disk results were added to `CHANGES.md` on 2026-12-06 in [#18](https://github.com/qdequele/LIRA/pull/18). The entry of `CHANGES.md`:
 
 > **Rescoring binary-quantized vector search with full-precision vectors** (`CHANGES.md`, section 5)
 

@@ -1,6 +1,6 @@
 # Tests and results
 
-Every test and measurement recorded for LIRA, with where its result is. State of 2026-12-06, LIRA `main` at `fb7a9e806`.
+Every test and measurement recorded for LIRA, with where its result is. State of 2026-12-06, LIRA `main` at `231e23120`.
 
 The rule of `CHANGES.md` applies here too: a result is on these pages only when it was measured, with its date and its method. What is not measured is listed at the end.
 
@@ -18,14 +18,15 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 10 | Prefix databases after deletions | 2026-12-06 | Correctness, speed | Bug fixed; prefix step 7 to 10× shorter for 10 new documents; no gain shown on a batch | Merged, [#16](https://github.com/qdequele/LIRA/pull/16) | [Indexing](Tests-Indexing) |
 | 11 | Rescoring, recall on synthetic vectors | 2026-12-05 | Relevance | recall@10 0.162 → 0.343 | Merged, [#12](https://github.com/qdequele/LIRA/pull/12) | [Vector search](Tests-Vector-search) |
 | 12 | Rescoring, relevance in IRBench | 2026-12-05 | Relevance | 93 to 100% of the lost nDCG@10 recovered | Merged, #12 | [Vector search](Tests-Vector-search) |
-| 13 | Rescoring, latency and disk in IRBench | 2026-12-05/06 | Speed, size | +0 to 8% p50 over binary quantization; index as large as float | Results open in [#18](https://github.com/qdequele/LIRA/pull/18) | [Vector search](Tests-Vector-search) |
+| 13 | Rescoring, latency and disk in IRBench | 2026-12-05/06 | Speed, size | +0 to 8% p50 over binary quantization; index as large as float | Merged, [#18](https://github.com/qdequele/LIRA/pull/18) | [Vector search](Tests-Vector-search) |
 | 14 | Windows jobs | 2026-12-05 | CI | Cannot build; removed | Merged, [#11](https://github.com/qdequele/LIRA/pull/11) | [CI](Tests-CI-and-dependencies) |
 | 15 | Pull requests test only the affected crates | 2026-12-06 | CI | 1 to 12 crates of 27, by changed crate | Merged, [#15](https://github.com/qdequele/LIRA/pull/15) | [CI](Tests-CI-and-dependencies) |
-| 16 | Dependency and toolchain update | 2026-12-06 | Correctness | 1,782 tests pass; no snapshot changed | Open, [#17](https://github.com/qdequele/LIRA/pull/17) | [CI](Tests-CI-and-dependencies) |
+| 16 | Dependency and toolchain update | 2026-12-06 | Correctness | 1,782 tests pass; no snapshot changed | Merged, [#17](https://github.com/qdequele/LIRA/pull/17) | [CI](Tests-CI-and-dependencies) |
 | 17 | ZeroDB against LMDB | 2026-11-12 | Speed | Meilisearch v1.55.0 indexing 0.98×, search 1.00× | ZeroDB repository | [ZeroDB engine](Tests-ZeroDB-engine) |
 | 18 | ZeroDB hardening run | 2026-11-20 | Correctness | 1,185 tests and 6,793 crash cycles pass; 1 fuzz step failed on the runner | ZeroDB repository | [ZeroDB engine](Tests-ZeroDB-engine) |
 | 19 | Meilisearch v1.60.0 baseline in IRBench | 2026-11-06/07 | Relevance, speed | The reference for rows 5 and 6 | IRBench | [Search](Tests-Search-and-relevance) |
 | 20 | The legacy indexer is removed | 2026-12-06 | Correctness | milli, index-scheduler, dump and the `meilisearch` integration tests pass without it | Merged, [#21](https://github.com/qdequele/LIRA/pull/21) | [Indexing](Tests-Indexing) |
+| 21 | Shorter pull request CI | 2026-12-06 | CI | Before: longest job 53 min, x86 test jobs 37 and 38 min; after: not measured | Merged, [#19](https://github.com/qdequele/LIRA/pull/19) | [CI](Tests-CI-and-dependencies) |
 
 ## Where the tests ran
 
@@ -35,6 +36,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | AWS c7i.4xlarge, IRBench's reference profile | Rows 13 and 19 |
 | IRBench `local` profile (macOS, Docker) | Row 12 |
 | AWS c8g.xlarge (Graviton4), EBS gp3 | Row 17 |
+| GitHub Actions runners | Row 21 |
 | Not recorded | Rows 4, 5 and 6 |
 
 ## Datasets
@@ -50,7 +52,8 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 - Throughput under concurrent load for the search quick wins and for `byPosition`.
 - Latency and throughput of `matchingStrategy: frequency`.
 - Memory while serving searches with rescoring.
-- CI time with the affected-crates selection.
+- CI time with the affected-crates selection, and pull request CI time after #19.
+- The effect of `opt-level = 3` on the tests of hannoy, arroy and cellulite.
 - Build time, binary size and CI time without the legacy indexer.
 - The 5% share of the indexing memory given to the grenad sorters, chosen for the legacy indexer.
 - The cost of stemming's `disableOnAttributes`.
