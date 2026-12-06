@@ -4,8 +4,8 @@
 |---|---|---|---|
 | One tokenization for words and proximities | 2026-12-05 | Document import 16.51 → 15.34 s on TREC-COVID (−7%) | Merged, [#13](https://github.com/qdequele/LIRA/pull/13) |
 | `byPosition` proximity precision | 2026-12-05 | Import 2.5 times faster, index 25% smaller, search 8 to 15 times slower | Merged, [#14](https://github.com/qdequele/LIRA/pull/14), opt-in |
-| Prefix databases after deletions | 2026-12-06 | A bug fixed; the prefix step is 7 to 10 times shorter for 10 new documents; no gain shown on a whole batch | Open, [#16](https://github.com/qdequele/LIRA/pull/16) |
-| The legacy indexer is removed | 2026-12-06 | Every suite run passes without it; about 9,100 lines removed. No speed or size measured | Open, [#21](https://github.com/qdequele/LIRA/pull/21) |
+| Prefix databases after deletions | 2026-12-06 | A bug fixed; the prefix step is 7 to 10 times shorter for 10 new documents; no gain shown on a whole batch | Merged, [#16](https://github.com/qdequele/LIRA/pull/16) |
+| The legacy indexer is removed | 2026-12-06 | Every suite run passes without it; about 9,100 lines removed. No speed or size measured | Merged, [#21](https://github.com/qdequele/LIRA/pull/21) |
 
 ## 1. One tokenization for the word and proximity databases
 
@@ -103,7 +103,6 @@ CQADupStack (89,008 documents), one round:
 - **Search is 8 to 15 times slower on these datasets.** To know how close two words are in a document, the search must read the document's positions, so the cost grows with the number of documents that contain both words. The pair database is the same answer computed at indexing time. Queries with frequent words ("what is the origin of") are the slowest. Stop words reduce this; it is not measured.
 - A phrase of frequent words reads all the documents that contain all its words.
 - The indexing gain is on document imports. The speed of updates, deletions and settings changes is not measured.
-- The legacy settings indexer (`--experimental-no-edition-2024-for-settings`) does not write the positions: a settings update is refused with `invalid_settings_proximity_precision` when the precision is, or becomes, `byPosition`.
 - The positions take 2 bytes per word more than they need, for the binary search. No compression.
 - Dump export and import with `byPosition` are not tested.
 - Two datasets, one machine, and the machine was not idle. Search latency is a single pass, not a load test.
@@ -111,7 +110,7 @@ CQADupStack (89,008 documents), one round:
 
 ## 3. Prefix databases: correct after deletions, updated from the changed words
 
-**Not merged**: proposed in [#16](https://github.com/qdequele/LIRA/pull/16). The entry that pull request adds to `CHANGES.md`:
+Merged on 2026-12-06 in [#16](https://github.com/qdequele/LIRA/pull/16) (`CHANGES.md` still says "not merged yet"). The entry of `CHANGES.md`:
 
 > **Prefix databases: correct after deletions, updated from the changed words on additions** (`CHANGES.md`, section 7)
 
@@ -155,7 +154,7 @@ Measured on 2026-12-06, on a 12-core Apple Silicon laptop that ran other work at
 
 ## 4. The legacy indexer is removed
 
-**Not merged**: proposed in [#21](https://github.com/qdequele/LIRA/pull/21). The entry that pull request adds to `CHANGES.md`:
+Merged on 2026-12-06 in [#21](https://github.com/qdequele/LIRA/pull/21) (`CHANGES.md` still says "not merged yet"). The entry of `CHANGES.md`:
 
 > **The legacy indexer is removed** (`CHANGES.md`, section 8)
 

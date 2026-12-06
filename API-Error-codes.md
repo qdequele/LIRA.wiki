@@ -1,10 +1,10 @@
 # Error codes
 
-> Generated on 2026-12-06 from LIRA commit `9fc8e3f65` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-06 from LIRA commit `fb7a9e806` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
-296 codes, of which 3 are LIRA only.
+295 codes, of which 3 are LIRA only.
 
 | Code | LIRA | Description |
 |---|---|---|
@@ -301,6 +301,5 @@
 | `unretrievable_document` |  | This error code is no longer emitted and can be found in tasks imported from a dump created using a previous version of Meilisearch. |
 | `unretrievable_error_code` |  | This error code is no longer emitted and can be found in tasks imported from a dump created using a previous version of Meilisearch. |
 | `unsupported_media_type` |  | The media type of the request is not supported. |
-| `unsupported_setting_for_legacy_indexer` |  | The legacy indexer does not support the provided setting. |
 | `vector_embedding_error` |  | The batch failed because one or more documents could not be embedded. Read the error message for specifics. |
 | `webhook_not_found` |  | The provided webhook `uuid` does not correspond to any configured webhooks in the instance. |

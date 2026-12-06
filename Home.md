@@ -26,4 +26,4 @@ This wiki holds two things: the tests that were run, with their results, and the
 - [Launch options](API-Launch-options)
 - [Error codes](API-Error-codes)
 
-State of 2026-12-06, LIRA `main` at `9fc8e3f65`.
+State of 2026-12-06, LIRA `main` at `fb7a9e806`.

@@ -1,12 +1,10 @@
 # Launch options
 
-> Generated on 2026-12-06 from LIRA commit `9fc8e3f65` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-06 from LIRA commit `fb7a9e806` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
-60 options of the `meilisearch` binary, from `--help`. Each one can also be set by its environment variable or in the configuration file.
-
-The file that declares the options, `crates/meilisearch/src/option.rs`, is identical to the one of the fork point: no option is LIRA only.
+59 options of the `meilisearch` binary, from `--help`. Each one can also be set by its environment variable or in the configuration file.
 
 | Option | Environment variable | Default | LIRA | Description |
 |---|---|---|---|---|
@@ -27,7 +25,6 @@ The file that declares the options, `crates/meilisearch/src/option.rs`, is ident
 | `--experimental-logs-mode` <EXPERIMENTAL_LOGS_MODE> | `MEILI_EXPERIMENTAL_LOGS_MODE` | `HUMAN` |  | Experimental logs mode feature. For more information, see: <https://github.com/orgs/meilisearch/discussions/723> |
 | `--experimental-max-number-of-batched-tasks` <EXPERIMENTAL_MAX_NUMBER_OF_BATCHED_TASKS> | `MEILI_EXPERIMENTAL_MAX_NUMBER_OF_BATCHED_TASKS` | `18446744073709551615` |  | Experimentally reduces the maximum number of tasks that will be processed at once, see: <https://github.com/orgs/meilisearch/discussions/713> |
 | `--experimental-nb-searches-per-core` <EXPERIMENTAL_NB_SEARCHES_PER_CORE> | `MEILI_EXPERIMENTAL_NB_SEARCHES_PER_CORE` | `4` |  | Experimental number of searches per core. For more information, see: <https://github.com/orgs/meilisearch/discussions/784> |
-| `--experimental-no-edition-2024-for-settings` | `MEILI_EXPERIMENTAL_NO_EDITION_2024_FOR_SETTINGS` |  |  | Experimental no edition 2024 for settings feature. For more information, see: <https://github.com/orgs/meilisearch/discussions/847> |
 | `--experimental-personalization-api-key` <EXPERIMENTAL_PERSONALIZATION_API_KEY> | `MEILI_EXPERIMENTAL_PERSONALIZATION_API_KEY` |  |  | Experimental personalization API key feature. |
 | `--experimental-reduce-indexing-memory-usage` | `MEILI_EXPERIMENTAL_REDUCE_INDEXING_MEMORY_USAGE` |  |  | Experimental RAM reduction during indexing, do not use in production, see: <https://github.com/meilisearch/product/discussions/652> |
 | `--experimental-s3-compression-level` <EXPERIMENTAL_S3_COMPRESSION_LEVEL> | `MEILI_EXPERIMENTAL_S3_COMPRESSION_LEVEL` | `0` |  | The compression level. Defaults to no compression (0). |

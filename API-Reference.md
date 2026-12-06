@@ -1,6 +1,6 @@
 # State of the API
 
-LIRA exposes the Meilisearch API of v1.60.0, plus what is listed on this page. State of 2026-12-06, LIRA `main` at `9fc8e3f65`.
+LIRA exposes the Meilisearch API of v1.60.0, plus what is listed on this page. State of 2026-12-06, LIRA `main` at `fb7a9e806`.
 
 ## How these pages are made
 
@@ -13,11 +13,11 @@ LIRA exposes the Meilisearch API of v1.60.0, plus what is listed on this page. S
 | | Count | LIRA only |
 |---|---:|---:|
 | Routes | 156 | 9 |
-| Launch options | 60 | 0 |
+| Launch options | 59 | 0 |
 | Runtime experimental features | 16 | 0 |
-| Error codes | 296 | 3 |
+| Error codes | 295 | 3 |
 
-No route, field or option of Meilisearch v1.60.0 is missing from LIRA.
+No route or field of Meilisearch v1.60.0 is missing from LIRA. One launch option and one error code are: `--experimental-no-edition-2024-for-settings` (`MEILI_EXPERIMENTAL_NO_EDITION_2024_FOR_SETTINGS`) and `unsupported_setting_for_legacy_indexer`, removed with the legacy indexer in [#21](https://github.com/qdequele/LIRA/pull/21). An instance started with that option does not start. The generated pages do not list what was removed.
 
 ## What only LIRA has
 
@@ -77,7 +77,6 @@ These do not show in the OpenAPI file.
 | No LMDB data | LIRA does not read a Meilisearch database. An instance moves by a full reimport of documents and settings |
 | Upgrades | The launch option `--upgrade-db` and the upgrade code are still there, but no upgrade from a Meilisearch database works |
 | Windows | No Windows build: ZeroDB compiles on Linux and macOS only |
-| `byPosition` and the legacy settings indexer | With `--experimental-no-edition-2024-for-settings`, a settings update is refused with `invalid_settings_proximity_precision` when the precision is, or becomes, `byPosition` |
 | `rescore` rules | It must be set before or together with `binaryQuantized`. Changing it on a quantized embedder fails with `invalid_settings_embedders`. Only the hannoy backend rescores |
 | Score details | A lone keyword query on one local index no longer computes score details it does not return. The responses are the same |
 | Document import progress | The step "extracting word proximity" is gone with `byWord`: its work is in "extracting words" |
@@ -85,6 +84,4 @@ These do not show in the OpenAPI file.
 
 ## Not merged
 
-Three pull requests are open on 2026-12-06: [#16](https://github.com/qdequele/LIRA/pull/16), [#17](https://github.com/qdequele/LIRA/pull/17) and [#18](https://github.com/qdequele/LIRA/pull/18). None adds or removes a route, a setting or a launch option. #17 changes TLS behaviour with its dependency updates: the server uses the aws-lc-rs provider, and outbound requests verify certificates with the platform verifier.
-
-[#21](https://github.com/qdequele/LIRA/pull/21), opened on 2026-12-06, removes the legacy indexer. When it merges, the launch option `--experimental-no-edition-2024-for-settings` (`MEILI_EXPERIMENTAL_NO_EDITION_2024_FOR_SETTINGS`) and the error code `unsupported_setting_for_legacy_indexer` leave LIRA: both exist in Meilisearch v1.60.0. The row on `byPosition` and the legacy settings indexer above then no longer applies. The API pages still describe `main`.
+Three pull requests are open on 2026-12-06: [#17](https://github.com/qdequele/LIRA/pull/17), [#18](https://github.com/qdequele/LIRA/pull/18) and [#19](https://github.com/qdequele/LIRA/pull/19). #17 and #18 add or remove no route, setting or launch option. #17 changes TLS behaviour with its dependency updates: the server uses the aws-lc-rs provider, and outbound requests verify certificates with the platform verifier. #19 changes the CI and one file of milli's search; its effect on the API was not checked for this page.

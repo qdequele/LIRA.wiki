@@ -1,6 +1,6 @@
 # Tests and results
 
-Every test and measurement recorded for LIRA, with where its result is. State of 2026-12-06, LIRA `main` at `9fc8e3f65`.
+Every test and measurement recorded for LIRA, with where its result is. State of 2026-12-06, LIRA `main` at `fb7a9e806`.
 
 The rule of `CHANGES.md` applies here too: a result is on these pages only when it was measured, with its date and its method. What is not measured is listed at the end.
 
@@ -15,7 +15,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 7 | Search quick wins | 2026-12-05 | Speed | Keyword query mean 3.23 → 1.93 ms; responses byte-identical | Merged, [#10](https://github.com/qdequele/LIRA/pull/10) | [Search](Tests-Search-and-relevance) |
 | 8 | One tokenization for words and proximities | 2026-12-05 | Speed | Import 16.51 → 15.34 s; responses byte-identical | Merged, [#13](https://github.com/qdequele/LIRA/pull/13) | [Indexing](Tests-Indexing) |
 | 9 | `byPosition` proximity precision | 2026-12-05 | Speed, size | Import 2.5× faster, index −25%, search 8 to 15× slower; same results | Merged, [#14](https://github.com/qdequele/LIRA/pull/14), opt-in | [Indexing](Tests-Indexing) |
-| 10 | Prefix databases after deletions | 2026-12-06 | Correctness, speed | Bug fixed; prefix step 7 to 10× shorter for 10 new documents; no gain shown on a batch | Open, [#16](https://github.com/qdequele/LIRA/pull/16) | [Indexing](Tests-Indexing) |
+| 10 | Prefix databases after deletions | 2026-12-06 | Correctness, speed | Bug fixed; prefix step 7 to 10× shorter for 10 new documents; no gain shown on a batch | Merged, [#16](https://github.com/qdequele/LIRA/pull/16) | [Indexing](Tests-Indexing) |
 | 11 | Rescoring, recall on synthetic vectors | 2026-12-05 | Relevance | recall@10 0.162 → 0.343 | Merged, [#12](https://github.com/qdequele/LIRA/pull/12) | [Vector search](Tests-Vector-search) |
 | 12 | Rescoring, relevance in IRBench | 2026-12-05 | Relevance | 93 to 100% of the lost nDCG@10 recovered | Merged, #12 | [Vector search](Tests-Vector-search) |
 | 13 | Rescoring, latency and disk in IRBench | 2026-12-05/06 | Speed, size | +0 to 8% p50 over binary quantization; index as large as float | Results open in [#18](https://github.com/qdequele/LIRA/pull/18) | [Vector search](Tests-Vector-search) |
@@ -25,7 +25,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 17 | ZeroDB against LMDB | 2026-11-12 | Speed | Meilisearch v1.55.0 indexing 0.98×, search 1.00× | ZeroDB repository | [ZeroDB engine](Tests-ZeroDB-engine) |
 | 18 | ZeroDB hardening run | 2026-11-20 | Correctness | 1,185 tests and 6,793 crash cycles pass; 1 fuzz step failed on the runner | ZeroDB repository | [ZeroDB engine](Tests-ZeroDB-engine) |
 | 19 | Meilisearch v1.60.0 baseline in IRBench | 2026-11-06/07 | Relevance, speed | The reference for rows 5 and 6 | IRBench | [Search](Tests-Search-and-relevance) |
-| 20 | The legacy indexer is removed | 2026-12-06 | Correctness | milli, index-scheduler, dump and the `meilisearch` integration tests pass without it | Open, [#21](https://github.com/qdequele/LIRA/pull/21) | [Indexing](Tests-Indexing) |
+| 20 | The legacy indexer is removed | 2026-12-06 | Correctness | milli, index-scheduler, dump and the `meilisearch` integration tests pass without it | Merged, [#21](https://github.com/qdequele/LIRA/pull/21) | [Indexing](Tests-Indexing) |
 
 ## Where the tests ran
 
