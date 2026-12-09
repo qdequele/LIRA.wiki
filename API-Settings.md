@@ -1,6 +1,6 @@
 # Index settings
 
-> Generated on 2026-12-06 from LIRA commit `231e23120` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-09 from LIRA commit `462363a2f` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
@@ -104,7 +104,9 @@ Embedder configuration for [AI-powered / hybrid search](https://www.meilisearch.
 | `apiKey` | string \| null |  |  | API key sent to the embedder. |
 | `dimensions` | integer \| null |  |  | Number of dimensions of the embedding vectors. |
 | `binaryQuantized` | boolean \| null |  |  | When true, vectors are stored as 1-bit (smaller, faster, less precise). |
-| `rescore` | boolean \| null |  | **`LIRA only`** | When true, the full-precision vectors are kept next to the binary-quantized ones, and vector search rescores its results with them. |
+| `quantization` | `none` \| `binary` \| `scalar` \| null |  | **`LIRA only`** | How the vectors are stored. |
+| `rescore` | boolean \| null |  | **`LIRA only`** | When true, the full-precision vectors are kept next to the quantized ones, and vector search rescores its results with them. |
+| `oversampling` | number \| null |  | **`LIRA only`** | How many neighbours a rescored search fetches for each result it returns. |
 | `documentTemplate` | string \| null |  |  | [Liquid template](https://shopify.github.io/liquid/) to build the text sent to the embedder for each document. |
 | `documentTemplateMaxBytes` | integer \| null | `400` |  | Max size in bytes of the rendered document template. |
 | `url` | string \| null |  |  | URL of the embedder API. |

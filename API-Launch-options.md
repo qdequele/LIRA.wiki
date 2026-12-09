@@ -1,10 +1,10 @@
 # Launch options
 
-> Generated on 2026-12-06 from LIRA commit `231e23120` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-09 from LIRA commit `462363a2f` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
-59 options of the `meilisearch` binary, from `--help`. Each one can also be set by its environment variable or in the configuration file.
+60 options of the `meilisearch` binary, from `--help`. Each one can also be set by its environment variable or in the configuration file.
 
 | Option | Environment variable | Default | LIRA | Description |
 |---|---|---|---|---|
@@ -34,6 +34,7 @@
 | `--experimental-s3-signature-duration-seconds` <EXPERIMENTAL_S3_SIGNATURE_DURATION_SECONDS> | `MEILI_EXPERIMENTAL_S3_SIGNATURE_DURATION_SECONDS` | `28800` |  | The signature duration for the multipart upload. |
 | `--experimental-s3-web-identity-token-file` <EXPERIMENTAL_S3_WEB_IDENTITY_TOKEN_FILE> | `MEILI_EXPERIMENTAL_S3_WEB_IDENTITY_TOKEN_FILE` |  |  | The path to the web identity token file. Conflicts with --s3-access-key and --s3-secret-key |
 | `--experimental-search-queue-size` <EXPERIMENTAL_SEARCH_QUEUE_SIZE> | `MEILI_EXPERIMENTAL_SEARCH_QUEUE_SIZE` | `1000` |  | Experimental search queue size. For more information, see: <https://github.com/orgs/meilisearch/discussions/729> |
+| `--experimental-search-threads` <EXPERIMENTAL_SEARCH_THREADS> | `MEILI_EXPERIMENTAL_SEARCH_THREADS` | `0` | **`LIRA only`** | Experimental: number of extra threads search requests share to run their independent parts at the same time. |
 | `--help` |  |  |  | Print help (see a summary with '-h') |
 | `--http-addr` <HTTP_ADDR> | `MEILI_HTTP_ADDR` | `localhost:7700` |  | Sets the HTTP address and port Meilisearch will use |
 | `--http-payload-size-limit` <HTTP_PAYLOAD_SIZE_LIMIT> | `MEILI_HTTP_PAYLOAD_SIZE_LIMIT` | `100000000` |  | Sets the maximum size of accepted payloads. Value must be given in bytes or explicitly stating a base unit (for instance: 107374182400, '107.7Gb', or '107374 Mb') |

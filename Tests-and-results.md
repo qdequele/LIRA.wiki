@@ -28,6 +28,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 20 | The legacy indexer is removed | 2026-12-06 | Correctness | milli, index-scheduler, dump and the `meilisearch` integration tests pass without it | Merged, [#21](https://github.com/qdequele/LIRA/pull/21) | [Indexing](Tests-Indexing) |
 | 21 | Shorter pull request CI | 2026-12-06 | CI | Before: longest job 53 min, x86 test jobs 37 and 38 min; after: not measured | Merged, [#19](https://github.com/qdequele/LIRA/pull/19) | [CI](Tests-CI-and-dependencies) |
 | 22 | LIRA on ZeroDB against Meilisearch on LMDB | 2026-12-06 | Speed, memory, size | Storage port alone: rankings identical, everything within noise (max QPS −0.9 to −2.8%, disk +0.2 to +1.6%). LIRA main: max QPS ×1.24 to ×2.59, peak RSS +9 to +139% | Measured; `CHANGES.md` entry open in [#35](https://github.com/qdequele/LIRA/pull/35) | [Storage](Tests-Storage) |
+| 23 | Search requests on several threads (`--experimental-search-threads`) | 2026-12-09 | Correctness, speed | Same responses with and without the pool (444 tests at 0 and 4). Below saturation p90 −45 to −60% for 8 facets, a multi-search of 5 queries and a federated search over 3 indexes; hybrid −2 to 3 ms; highest rate served unchanged; +36% embedder calls at 8 threads | Not merged, no pull request yet | [Search](Tests-Search-and-relevance) |
 
 ## Where the tests ran
 
@@ -39,6 +40,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | AWS c8g.xlarge (Graviton4), EBS gp3 | Row 17 |
 | GitHub Actions runners | Row 21 |
 | AWS c7i.4xlarge, no CPU pinning, IRBench lab mode | Row 22 |
+| AWS c7i.4xlarge, engine pinned to 8 vCPUs, open-loop load generator | Row 23 |
 | Not recorded | Rows 4, 5 and 6 |
 
 ## Datasets
@@ -47,12 +49,14 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 - **CQADupStack** (89,008 documents): row 9.
 - **IRBench scenarios** (product-search, community-qa, web-questions, covid-papers, covid-papers-abstracts) with bge-small-en-v1.5 vectors: rows 12, 13 and 19.
 - **IRBench lab datasets** (WANDS, BEIR SciFact, FiQA, NFCorpus, ESCI and the scenario corpora): rows 4, 5 and 6. SciFact, NFCorpus, FiQA and ESCI: row 22.
+- **Amazon ESCI products** (300,000 US products, as one index and as three shards): row 23.
 
 ## Not measured yet
 
 - LIRA against Meilisearch with vectors, filters or facets, with updates and deletions, and on an index larger than memory. Row 22 measures keyword search after one import.
 - Why LIRA main uses more memory than Meilisearch in row 22.
 - Throughput under concurrent load for the search quick wins and for `byPosition`.
+- The search thread pool with a local embedder, with more than 8 cores, and with a multi-search of more than 5 queries.
 - Latency and throughput of `matchingStrategy: frequency`.
 - Memory while serving searches with rescoring.
 - CI time with the affected-crates selection, and pull request CI time after #19.

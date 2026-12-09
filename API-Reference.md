@@ -1,6 +1,6 @@
 # State of the API
 
-LIRA exposes the Meilisearch API of v1.60.0, plus what is listed on this page. State of 2026-12-06, LIRA `main` at `231e23120`.
+LIRA exposes the Meilisearch API of v1.60.0, plus what is listed on this page. State of 2026-12-09: LIRA `main` at `b67f7aa28`, plus the unmerged search-threads branch at `462363a2f`, which adds one launch option.
 
 ## How these pages are made
 
@@ -13,7 +13,7 @@ LIRA exposes the Meilisearch API of v1.60.0, plus what is listed on this page. S
 | | Count | LIRA only |
 |---|---:|---:|
 | Routes | 156 | 9 |
-| Launch options | 59 | 0 |
+| Launch options | 60 | 1 |
 | Runtime experimental features | 16 | 0 |
 | Error codes | 295 | 3 |
 
@@ -28,6 +28,7 @@ No route or field of Meilisearch v1.60.0 is missing from LIRA. One launch option
 | Stemming: number of variants | Setting `experimentalStemmingMaxVariants` (1 to 100), and its route | 50; shown only once set | [Search](Tests-Search-and-relevance) |
 | **`byPosition` proximity precision** | Value of the `proximityPrecision` setting | `byWord`, as in Meilisearch | [Indexing](Tests-Indexing) |
 | **Rescoring of binary-quantized vectors** | Field `rescore` of an embedder | Not set | [Vector search](Tests-Vector-search) |
+| **Search requests on several threads** | Launch option `--experimental-search-threads <N>` (`MEILI_EXPERIMENTAL_SEARCH_THREADS`, `experimental_search_threads`) | `0`: no pool, searches as in Meilisearch. Not merged yet | [Search](Tests-Search-and-relevance) |
 
 ## What LIRA changes
 
@@ -56,9 +57,12 @@ Every difference the script found between the two OpenAPI files:
 | Value | `invalid_settings_stemming` in `Code` |  |  |
 | Value | `invalid_settings_experimental_stemming_rank_as_exact` in `Code` |  |  |
 | Value | `invalid_settings_experimental_stemming_max_variants` in `Code` |  |  |
-| Field | `rescore` in `EmbeddingSettings` | When true, the full-precision vectors are kept next to the binary-quantized ones, and vector search rescores its results with them. |  |
+| Field | `quantization` in `EmbeddingSettings` |  |  |
+| Field | `rescore` in `EmbeddingSettings` | When true, the full-precision vectors are kept next to the quantized ones, and vector search rescores its results with them. |  |
+| Field | `oversampling` in `EmbeddingSettings` | How many neighbours a rescored search fetches for each result it returns. |  |
 | Default | `matchingStrategy` in `FacetSearchQuery` | `"frequency"`, where Meilisearch has `"last"` |  |
 | Value | `byPosition` in `ProximityPrecisionView` |  |  |
+| Object | `Quantization` | How the vectors of an embedder are stored. |  |
 | Default | `matchingStrategy` in `SearchQuery` | `"frequency"`, where Meilisearch has `"last"` |  |
 | Default | `matchingStrategy` in `SearchQueryWithIndex` | `"frequency"`, where Meilisearch has `"last"` |  |
 | Object | `StemmingSettings` | Stemming: query words also match the indexed words sharing their stem. |  |
