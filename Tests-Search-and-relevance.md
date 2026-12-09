@@ -123,7 +123,7 @@ Measured on 2026-12-05 on a MacBook (arm64, 12 cores), TREC-COVID (171,331 docum
 
 ## 5. Search requests on several threads
 
-Not merged: committed on the branch `qdequele/parallel-multithreaded-search-0d1ba1`, no pull request yet. The entry of `CHANGES.md`:
+Not merged yet: open in [#49](https://github.com/qdequele/LIRA/pull/49). The entry of `CHANGES.md`:
 
 > **Search requests on several threads** (`CHANGES.md`, section 12)
 

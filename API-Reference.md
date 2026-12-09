@@ -1,6 +1,6 @@
 # State of the API
 
-LIRA exposes the Meilisearch API of v1.60.0, plus what is listed on this page. State of 2026-12-09: LIRA `main` at `b67f7aa28`, plus the unmerged search-threads branch at `462363a2f`, which adds one launch option.
+LIRA exposes the Meilisearch API of v1.60.0, plus what is listed on this page. State of 2026-12-09: LIRA `main` at `b67f7aa28`, plus the unmerged search-threads branch of [#49](https://github.com/qdequele/LIRA/pull/49) at `462363a2f`, which adds one launch option.
 
 ## How these pages are made
 
@@ -28,7 +28,7 @@ No route or field of Meilisearch v1.60.0 is missing from LIRA. One launch option
 | Stemming: number of variants | Setting `experimentalStemmingMaxVariants` (1 to 100), and its route | 50; shown only once set | [Search](Tests-Search-and-relevance) |
 | **`byPosition` proximity precision** | Value of the `proximityPrecision` setting | `byWord`, as in Meilisearch | [Indexing](Tests-Indexing) |
 | **Rescoring of binary-quantized vectors** | Field `rescore` of an embedder | Not set | [Vector search](Tests-Vector-search) |
-| **Search requests on several threads** | Launch option `--experimental-search-threads <N>` (`MEILI_EXPERIMENTAL_SEARCH_THREADS`, `experimental_search_threads`) | `0`: no pool, searches as in Meilisearch. Not merged yet | [Search](Tests-Search-and-relevance) |
+| **Search requests on several threads** | Launch option `--experimental-search-threads <N>` (`MEILI_EXPERIMENTAL_SEARCH_THREADS`, `experimental_search_threads`) | `0`: no pool, searches as in Meilisearch. Not merged yet, [#49](https://github.com/qdequele/LIRA/pull/49) | [Search](Tests-Search-and-relevance) |
 
 ## What LIRA changes
 
