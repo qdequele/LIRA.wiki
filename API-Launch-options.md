@@ -1,10 +1,10 @@
 # Launch options
 
-> Generated on 2026-12-09 from LIRA commit `462363a2f` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-10 from LIRA commit `a1cbb7622` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
-60 options of the `meilisearch` binary, from `--help`. Each one can also be set by its environment variable or in the configuration file.
+64 options of the `meilisearch` binary, from `--help`. Each one can also be set by its environment variable or in the configuration file.
 
 | Option | Environment variable | Default | LIRA | Description |
 |---|---|---|---|---|
@@ -23,8 +23,11 @@
 | `--experimental-legacy-search-default` | `MEILI_EXPERIMENTAL_LEGACY_SEARCH` |  |  | Experimental legacy search feature. |
 | `--experimental-limit-batched-tasks-total-size` <EXPERIMENTAL_LIMIT_BATCHED_TASKS_TOTAL_SIZE> | `MEILI_EXPERIMENTAL_LIMIT_BATCHED_TASKS_TOTAL_SIZE` |  |  | Experimentally controls the maximum total size, in bytes, of tasks that will be processed simultaneously. When unspecified, defaults to half of the maximum indexing memory and clamped to 10 GiB. |
 | `--experimental-logs-mode` <EXPERIMENTAL_LOGS_MODE> | `MEILI_EXPERIMENTAL_LOGS_MODE` | `HUMAN` |  | Experimental logs mode feature. For more information, see: <https://github.com/orgs/meilisearch/discussions/723> |
+| `--experimental-max-concurrent-index-batches` <EXPERIMENTAL_MAX_CONCURRENT_INDEX_BATCHES> | `MEILI_EXPERIMENTAL_MAX_CONCURRENT_INDEX_BATCHES` | `1` | **`LIRA only`** | Experimentally processes batches of document and settings operations on different indexes at the same time. The value is the maximum number of such batches that run together; they share the indexing threads and split `--max-indexing-memory` between them.… |
 | `--experimental-max-number-of-batched-tasks` <EXPERIMENTAL_MAX_NUMBER_OF_BATCHED_TASKS> | `MEILI_EXPERIMENTAL_MAX_NUMBER_OF_BATCHED_TASKS` | `18446744073709551615` |  | Experimentally reduces the maximum number of tasks that will be processed at once, see: <https://github.com/orgs/meilisearch/discussions/713> |
 | `--experimental-nb-searches-per-core` <EXPERIMENTAL_NB_SEARCHES_PER_CORE> | `MEILI_EXPERIMENTAL_NB_SEARCHES_PER_CORE` | `4` |  | Experimental number of searches per core. For more information, see: <https://github.com/orgs/meilisearch/discussions/784> |
+| `--experimental-ordered-index-writes` | `MEILI_EXPERIMENTAL_ORDERED_INDEX_WRITES` |  | **`LIRA only`** | Experimental: sends the word and facet postings to the database in ascending key order and turns on ZeroDB's sequential writes for these databases, so that most puts skip the descent from the root. Off by default, to compare it with the previous merge on the… |
+| `--experimental-parallel-cache-freeze` | `MEILI_EXPERIMENTAL_PARALLEL_CACHE_FREEZE` |  | **`LIRA only`** | Experimental parallel cache freeze. Before a merge, the entries that the indexing threads spilled to disk are sorted and written on all the indexing threads, instead of on one. It shortens document imports that use many indexing threads |
 | `--experimental-personalization-api-key` <EXPERIMENTAL_PERSONALIZATION_API_KEY> | `MEILI_EXPERIMENTAL_PERSONALIZATION_API_KEY` |  |  | Experimental personalization API key feature. |
 | `--experimental-reduce-indexing-memory-usage` | `MEILI_EXPERIMENTAL_REDUCE_INDEXING_MEMORY_USAGE` |  |  | Experimental RAM reduction during indexing, do not use in production, see: <https://github.com/meilisearch/product/discussions/652> |
 | `--experimental-s3-compression-level` <EXPERIMENTAL_S3_COMPRESSION_LEVEL> | `MEILI_EXPERIMENTAL_S3_COMPRESSION_LEVEL` | `0` |  | The compression level. Defaults to no compression (0). |
@@ -35,6 +38,7 @@
 | `--experimental-s3-web-identity-token-file` <EXPERIMENTAL_S3_WEB_IDENTITY_TOKEN_FILE> | `MEILI_EXPERIMENTAL_S3_WEB_IDENTITY_TOKEN_FILE` |  |  | The path to the web identity token file. Conflicts with --s3-access-key and --s3-secret-key |
 | `--experimental-search-queue-size` <EXPERIMENTAL_SEARCH_QUEUE_SIZE> | `MEILI_EXPERIMENTAL_SEARCH_QUEUE_SIZE` | `1000` |  | Experimental search queue size. For more information, see: <https://github.com/orgs/meilisearch/discussions/729> |
 | `--experimental-search-threads` <EXPERIMENTAL_SEARCH_THREADS> | `MEILI_EXPERIMENTAL_SEARCH_THREADS` | `0` | **`LIRA only`** | Experimental: number of extra threads search requests share to run their independent parts at the same time. |
+| `--experimental-word-pair-ids` | `MEILI_EXPERIMENTAL_WORD_PAIR_IDS` |  | **`LIRA only`** | Experimental word pair numbering. During a document import, each distinct word of a document gets a number, and the word pairs of the proximity database are computed and sorted on those numbers instead of on copies of the words |
 | `--help` |  |  |  | Print help (see a summary with '-h') |
 | `--http-addr` <HTTP_ADDR> | `MEILI_HTTP_ADDR` | `localhost:7700` |  | Sets the HTTP address and port Meilisearch will use |
 | `--http-payload-size-limit` <HTTP_PAYLOAD_SIZE_LIMIT> | `MEILI_HTTP_PAYLOAD_SIZE_LIMIT` | `100000000` |  | Sets the maximum size of accepted payloads. Value must be given in bytes or explicitly stating a base unit (for instance: 107374182400, '107.7Gb', or '107374 Mb') |

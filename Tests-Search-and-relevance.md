@@ -123,11 +123,9 @@ Measured on 2026-12-05 on a MacBook (arm64, 12 cores), TREC-COVID (171,331 docum
 
 ## 5. Search requests on several threads
 
-Not merged yet: open in [#49](https://github.com/qdequele/LIRA/pull/49). The entry of `CHANGES.md`:
+Merged on 2026-12-09 in [#49](https://github.com/qdequele/LIRA/pull/49), off by default (`CHANGES.md` still says "not merged yet"). The entry of `CHANGES.md`:
 
 > **Search requests on several threads** (`CHANGES.md`, section 12)
-
-Status: not merged yet.
 
 **What**
 

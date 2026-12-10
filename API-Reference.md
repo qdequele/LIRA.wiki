@@ -28,7 +28,11 @@ No route or field of Meilisearch v1.60.0 is missing from LIRA. One launch option
 | Stemming: number of variants | Setting `experimentalStemmingMaxVariants` (1 to 100), and its route | 50; shown only once set | [Search](Tests-Search-and-relevance) |
 | **`byPosition` proximity precision** | Value of the `proximityPrecision` setting | `byWord`, as in Meilisearch | [Indexing](Tests-Indexing) |
 | **Rescoring of binary-quantized vectors** | Field `rescore` of an embedder | Not set | [Vector search](Tests-Vector-search) |
-| **Search requests on several threads** | Launch option `--experimental-search-threads <N>` (`MEILI_EXPERIMENTAL_SEARCH_THREADS`, `experimental_search_threads`) | `0`: no pool, searches as in Meilisearch. Not merged yet, [#49](https://github.com/qdequele/LIRA/pull/49) | [Search](Tests-Search-and-relevance) |
+| **Search requests on several threads** | Launch option `--experimental-search-threads <N>` (`MEILI_EXPERIMENTAL_SEARCH_THREADS`, `experimental_search_threads`) | `0`: no pool, searches as in Meilisearch | [Search](Tests-Search-and-relevance) |
+| **Parallel cache freeze** | Launch option `--experimental-parallel-cache-freeze` (`MEILI_EXPERIMENTAL_PARALLEL_CACHE_FREEZE`, `experimental_parallel_cache_freeze`) | Off: spilled entries are sorted on one thread, as in Meilisearch | [Indexing](Tests-Indexing) |
+| **Word pairs on word numbers** | Launch option `--experimental-word-pair-ids` (`MEILI_EXPERIMENTAL_WORD_PAIR_IDS`, `experimental_word_pair_ids`) | Off: pairs are compared as strings, as in Meilisearch | [Indexing](Tests-Indexing) |
+| **Index writes in key order** | Launch option `--experimental-ordered-index-writes` (`MEILI_EXPERIMENTAL_ORDERED_INDEX_WRITES`, `experimental_ordered_index_writes`) | Off: the merge and the writer behave as in Meilisearch | [Indexing](Tests-Indexing) |
+| **Index batches on several indexes at once** | Launch option `--experimental-max-concurrent-index-batches <N>` (`MEILI_EXPERIMENTAL_MAX_CONCURRENT_INDEX_BATCHES`, `experimental_max_concurrent_index_batches`) | `1`: one batch at a time, as in Meilisearch | [Indexing](Tests-Indexing) |
 
 ## What LIRA changes
 
