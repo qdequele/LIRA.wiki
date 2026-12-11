@@ -1,6 +1,6 @@
 # Tests and results
 
-Every test and measurement recorded for LIRA, with where its result is. State of 2026-12-10, LIRA `main` at `a1cbb7622`.
+Every test and measurement recorded for LIRA, with where its result is. State of 2026-12-11, LIRA `main` at `a1cbb7622`.
 
 The rule of `CHANGES.md` applies here too: a result is on these pages only when it was measured, with its date and its method. What is not measured is listed at the end.
 
@@ -29,17 +29,17 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 21 | Shorter pull request CI | 2026-12-06 | CI | Before: longest job 53 min, x86 test jobs 37 and 38 min; after: not measured | Merged, [#19](https://github.com/qdequele/LIRA/pull/19) | [CI](Tests-CI-and-dependencies) |
 | 22 | LIRA on ZeroDB against Meilisearch on LMDB | 2026-12-06 | Speed, memory, size | Storage port alone: rankings identical, everything within noise (max QPS −0.9 to −2.8%, disk +0.2 to +1.6%). LIRA main: max QPS ×1.24 to ×2.59, peak RSS +9 to +139% | Measured; `CHANGES.md` entry open in [#35](https://github.com/qdequele/LIRA/pull/35) | [Storage](Tests-Storage) |
 | 23 | Search requests on several threads (`--experimental-search-threads`) | 2026-12-09 | Correctness, speed | Same responses with and without the pool (444 tests at 0 and 4). Below saturation p90 −45 to −60% for 8 facets, a multi-search of 5 queries and a federated search over 3 indexes; hybrid −2 to 3 ms; highest rate served unchanged; +36% embedder calls at 8 threads | Merged, [#49](https://github.com/qdequele/LIRA/pull/49), off by default | [Search](Tests-Search-and-relevance) |
-| 24 | Spilled extraction caches sorted and written in parallel (`--experimental-parallel-cache-freeze`) | 2026-12-09 | Speed | TREC-COVID import 26.0 → 16.1 s at 16 threads and 23.4 → 14.2 s at 32, unchanged at 8; hackernews 1M 57.9 → 40.6 s at 16 threads; search answers identical | Merged, [#48](https://github.com/qdequele/LIRA/pull/48) and [#50](https://github.com/qdequele/LIRA/pull/50), off by default | [Indexing](Tests-Indexing) |
-| 25 | Word pairs computed on word numbers (`--experimental-word-pair-ids`) | 2026-12-10 | Speed | "Extracting words" median 6.41 → 5.78 s, batch 13.57 → 13.01 s on TREC-COVID; answers to 100 queries identical | Merged, [#53](https://github.com/qdequele/LIRA/pull/53), off by default | [Indexing](Tests-Indexing) |
-| 26 | Word and facet docids sent to the database in key order (`--experimental-ordered-index-writes`) | 2026-12-10 | Speed | Import into an empty index 15.2–16.0 → 12.3–13.1 s, waiting for database writes 3.17–3.42 → 0.51–0.54 s; update 9.9–10.9 → 9.2–10.6 s; answers identical | Merged, [#52](https://github.com/qdequele/LIRA/pull/52), off by default | [Indexing](Tests-Indexing) |
-| 27 | Index batches on different indexes at the same time (`--experimental-max-concurrent-index-batches`) | 2026-12-09 | Speed | Two imports into two indexes: median 31.0 → 26.0 s with 2 batches at a time and 6 threads; 34.1 → 22.8 s with 12 threads (1 run) | Merged, [#51](https://github.com/qdequele/LIRA/pull/51), defaults to 1 | [Indexing](Tests-Indexing) |
+| 24 | Spilled extraction caches sorted and written in parallel (`--experimental-parallel-cache-freeze`) | 2026-12-09, 2026-12-11 | Speed | TREC-COVID import 26.0 → 16.1 s at 16 threads and 23.4 → 14.2 s at 32, unchanged at 8; hackernews 1M 57.9 → 40.6 s at 16 threads; search answers identical. One binary, option off and on, 16 threads: 23.6 → 15.3 s and 54.1 → 38.1 s | Merged, [#48](https://github.com/qdequele/LIRA/pull/48) and [#50](https://github.com/qdequele/LIRA/pull/50), off by default | [Indexing](Tests-Indexing) |
+| 25 | Word pairs computed on word numbers (`--experimental-word-pair-ids`) | 2026-12-10 | Speed | "Extracting words" median 6.41 → 5.78 s, batch 13.57 → 13.01 s on TREC-COVID; answers to 100 queries identical. 32-core server (2026-12-11): "extracting words" about 10% shorter, batch 23.6 → 23.1 s and hackernews 54.1 → 51.2 s, within the spread of the runs | Merged, [#53](https://github.com/qdequele/LIRA/pull/53), off by default | [Indexing](Tests-Indexing) |
+| 26 | Word and facet docids sent to the database in key order (`--experimental-ordered-index-writes`) | 2026-12-10, 2026-12-11 | Speed | Laptop: import into an empty index 15.2–16.0 → 12.3–13.1 s, waiting for database writes 3.17–3.42 → 0.51–0.54 s; update 9.9–10.9 → 9.2–10.6 s; answers identical. 32-core server: TREC-COVID 23.6 → 22.9 s, hackernews 54.1 → 58.4 s (slower): the wait for the writer drops by 75% but "merging word proximity" grows by 37 to 74% | Merged, [#52](https://github.com/qdequele/LIRA/pull/52), off by default | [Indexing](Tests-Indexing) |
+| 27 | Index batches on different indexes at the same time (`--experimental-max-concurrent-index-batches`) | 2026-12-09, 2026-12-11 | Speed | Two imports into two indexes: median 31.0 → 26.0 s with 2 batches at a time and 6 threads; 34.1 → 22.8 s with 12 threads (1 run). 32-core server (2026-12-11), four imports into four indexes: 92.7 → 69.2 s with 4 batches at a time; 36.8 s with the three other options too; peak memory 10.3 → 14.2 GB | Merged, [#51](https://github.com/qdequele/LIRA/pull/51), defaults to 1 | [Indexing](Tests-Indexing) |
 
 ## Where the tests ran
 
 | Machine | Used for |
 |---|---|
 | MacBook, Apple Silicon, 12 cores, macOS | Rows 1 to 3, 7 to 11, 15, 16, 20, 25 to 27. For rows 8 to 10 and 25 to 27 the machine was not idle |
-| AWS c8gd.8xlarge (Graviton4, 32 cores, local NVMe) | Row 24 |
+| AWS c8gd.8xlarge (Graviton4, 32 cores, local NVMe) | Rows 24 to 27 |
 | AWS c7i.4xlarge, IRBench's reference profile | Rows 13 and 19 |
 | IRBench `local` profile (macOS, Docker) | Row 12 |
 | AWS c8g.xlarge (Graviton4), EBS gp3 | Row 17 |
@@ -72,11 +72,10 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 - Updates, deletions and settings changes with `byPosition`; dumps with `byPosition`.
 - A snapshot made on ZeroDB compared with one made on LMDB.
 - hannoy and cellulite speed on ZeroDB.
-- The four indexing options of rows 24 to 27 turned on together.
-- Rows 25 to 27 on a server, and with more than 12 indexing threads.
-- Row 24 with one binary and the option off and on: it was measured with two binaries, before and after the change.
+- Why the merges take longer with `--experimental-ordered-index-writes` on a 32-core server (row 26): no profile was taken. Why it changes the size of the database directory.
+- Rows 25 to 27 with document updates and deletions on a server, and at 32 indexing threads.
 - Document updates and deletions with `--experimental-word-pair-ids`.
-- More than two indexes, or more than two batches at a time, with `--experimental-max-concurrent-index-batches`.
+- `--experimental-max-concurrent-index-batches` with indexes of different sizes, with more than four batches at a time, and its search answers on the server runs.
 
 ## Adding a result
 
