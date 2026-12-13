@@ -35,6 +35,7 @@ No route or field of Meilisearch v1.60.0 is missing from LIRA. One launch option
 | **Index batches on several indexes at once** | Launch option `--experimental-max-concurrent-index-batches <N>` (`MEILI_EXPERIMENTAL_MAX_CONCURRENT_INDEX_BATCHES`, `experimental_max_concurrent_index_batches`) | `1`: one batch at a time, as in Meilisearch | [Indexing](Tests-Indexing) |
 | **Indexing threads chosen from the search load** | Launch option `--experimental-adaptive-indexing-threads` (`MEILI_EXPERIMENTAL_ADAPTIVE_INDEXING_THREADS`, `experimental_adaptive_indexing_threads`) | Off: every batch uses the indexing thread pool built at startup, as in Meilisearch | [Indexing](Tests-Indexing) |
 | **Word caches keyed on word numbers** | Launch option `--experimental-numeric-cache-keys` (`MEILI_EXPERIMENTAL_NUMERIC_CACHE_KEYS`, `experimental_numeric_cache_keys`). Includes `--experimental-word-pair-ids` | Off: the caches of the word databases are keyed on the bytes of the words, as in Meilisearch | [Indexing](Tests-Indexing) |
+| **Leaf finger for the database writer** | Launch option `--experimental-writer-leaf-finger` (`MEILI_EXPERIMENTAL_WRITER_LEAF_FINGER`, `experimental_writer_leaf_finger`). Meant to be used with `--experimental-ordered-index-writes` | Off: each put descends from the root, as in Meilisearch | [Indexing](Tests-Indexing) |
 
 ## What LIRA changes
 

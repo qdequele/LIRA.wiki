@@ -1,10 +1,10 @@
 # Launch options
 
-> Generated on 2026-12-13 from LIRA commit `59e410d0c` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-13 from LIRA commit `de31b8d96` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
-66 options of the `meilisearch` binary, from `--help`. Each one can also be set by its environment variable or in the configuration file.
+67 options of the `meilisearch` binary, from `--help`. Each one can also be set by its environment variable or in the configuration file.
 
 | Option | Environment variable | Default | LIRA | Description |
 |---|---|---|---|---|
@@ -28,7 +28,7 @@
 | `--experimental-max-number-of-batched-tasks` <EXPERIMENTAL_MAX_NUMBER_OF_BATCHED_TASKS> | `MEILI_EXPERIMENTAL_MAX_NUMBER_OF_BATCHED_TASKS` | `18446744073709551615` |  | Experimentally reduces the maximum number of tasks that will be processed at once, see: <https://github.com/orgs/meilisearch/discussions/713> |
 | `--experimental-nb-searches-per-core` <EXPERIMENTAL_NB_SEARCHES_PER_CORE> | `MEILI_EXPERIMENTAL_NB_SEARCHES_PER_CORE` | `4` |  | Experimental number of searches per core. For more information, see: <https://github.com/orgs/meilisearch/discussions/784> |
 | `--experimental-numeric-cache-keys` | `MEILI_EXPERIMENTAL_NUMERIC_CACHE_KEYS` |  | **`LIRA only`** | Experimental numeric cache keys. During a document import, each indexing thread gives each distinct word a number, and the caches of the word databases and of the word pair proximities are keyed on these numbers instead of on the bytes of the words. The… |
-| `--experimental-ordered-index-writes` | `MEILI_EXPERIMENTAL_ORDERED_INDEX_WRITES` |  | **`LIRA only`** | Experimental: sends the word and facet postings to the database in ascending key order and turns on ZeroDB's sequential writes for these databases, so that most puts skip the descent from the root. Off by default, to compare it with the previous merge on the… |
+| `--experimental-ordered-index-writes` | `MEILI_EXPERIMENTAL_ORDERED_INDEX_WRITES` |  | **`LIRA only`** | Experimental: sends the word and facet postings to the database in ascending key order. Off by default, to compare it with the previous merge on the same binary |
 | `--experimental-parallel-cache-freeze` | `MEILI_EXPERIMENTAL_PARALLEL_CACHE_FREEZE` |  | **`LIRA only`** | Experimental parallel cache freeze. Before a merge, the entries that the indexing threads spilled to disk are sorted and written on all the indexing threads, instead of on one. It shortens document imports that use many indexing threads |
 | `--experimental-personalization-api-key` <EXPERIMENTAL_PERSONALIZATION_API_KEY> | `MEILI_EXPERIMENTAL_PERSONALIZATION_API_KEY` |  |  | Experimental personalization API key feature. |
 | `--experimental-reduce-indexing-memory-usage` | `MEILI_EXPERIMENTAL_REDUCE_INDEXING_MEMORY_USAGE` |  |  | Experimental RAM reduction during indexing, do not use in production, see: <https://github.com/meilisearch/product/discussions/652> |
@@ -41,6 +41,7 @@
 | `--experimental-search-queue-size` <EXPERIMENTAL_SEARCH_QUEUE_SIZE> | `MEILI_EXPERIMENTAL_SEARCH_QUEUE_SIZE` | `1000` |  | Experimental search queue size. For more information, see: <https://github.com/orgs/meilisearch/discussions/729> |
 | `--experimental-search-threads` <EXPERIMENTAL_SEARCH_THREADS> | `MEILI_EXPERIMENTAL_SEARCH_THREADS` | `0` | **`LIRA only`** | Experimental: number of extra threads search requests share to run their independent parts at the same time. |
 | `--experimental-word-pair-ids` | `MEILI_EXPERIMENTAL_WORD_PAIR_IDS` |  | **`LIRA only`** | Experimental word pair numbering. During a document import, each distinct word of a document gets a number, and the word pairs of the proximity database are computed and sorted on those numbers instead of on copies of the words |
+| `--experimental-writer-leaf-finger` | `MEILI_EXPERIMENTAL_WRITER_LEAF_FINGER` |  | **`LIRA only`** | Experimental: turns on ZeroDB's leaf finger for the databases that the indexing writer fills, during the write transaction of the batch. A put whose key falls in the leaf of the previous put then skips the descent from the root. Meant to be used with… |
 | `--help` |  |  |  | Print help (see a summary with '-h') |
 | `--http-addr` <HTTP_ADDR> | `MEILI_HTTP_ADDR` | `localhost:7700` |  | Sets the HTTP address and port Meilisearch will use |
 | `--http-payload-size-limit` <HTTP_PAYLOAD_SIZE_LIMIT> | `MEILI_HTTP_PAYLOAD_SIZE_LIMIT` | `100000000` |  | Sets the maximum size of accepted payloads. Value must be given in bytes or explicitly stating a base unit (for instance: 107374182400, '107.7Gb', or '107374 Mb') |

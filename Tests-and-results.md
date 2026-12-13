@@ -38,6 +38,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 30 | Word caches keyed on word numbers (`--experimental-numeric-cache-keys`) | 2026-12-13 | Speed | Laptop, local and indicative (6 threads, load average 5 to 11, TREC-COVID, medians): batch 14.48 → 13.18 s and "extracting words" 6.51 → 5.37 s against the old path; 13.86 → 13.16 s and 5.77 → 5.40 s against `--experimental-word-pair-ids` alone; peak footprint +23 to +86 MB; answers identical in 22 runs; every database identical in a unit test | Merged, [#57](https://github.com/qdequele/LIRA/pull/57), off by default | [Indexing](Tests-Indexing) |
 | 31 | Extraction caches split into key ranges before the merge (`--experimental-range-cache-buckets`) | 2026-12-13 | Speed | Laptop, local and indicative (TREC-COVID, ordered writes on, medians of 4 runs): batch 16.8 → 23.6 s, "merging word proximity" 3.78 → 7.98 s; databases and answers identical | Dropped, code removed (last commit `a63f1cdaa`) | [Indexing](Tests-Indexing) |
 | 32 | Size of the queue between the merge and the writer (`--experimental-merge-queue-size`) | 2026-12-13 | Speed | Laptop, same method, 4 GiB queue: batch 16.8 → 18.2 s, within noise; the merge never waited for the writer | Dropped, code removed (last commit `a63f1cdaa`) | [Indexing](Tests-Indexing) |
+| 33 | ZeroDB's leaf finger for the database writer (`--experimental-writer-leaf-finger`) | 2026-12-13 | Speed | Laptop, loaded, TREC-COVID, 4 alternated rounds, ordered writes on: "waiting for database writes" 1.05 → 0.06 s (full) and 1.72 → 1.21 s (update), medians; batch times overlap, not conclusive. Same database entries off and on | Open, [#58](https://github.com/qdequele/LIRA/pull/58) | [Indexing](Tests-Indexing) |
 
 ## Where the tests ran
 
@@ -85,6 +86,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 - `--experimental-adaptive-indexing-threads` with expensive searches (filters, facets, vectors), with concurrent index batches, and its behaviour during a burst under the new margin.
 - `--experimental-max-concurrent-index-batches` with indexes of different sizes, with more than four batches at a time, and its search answers on the server runs.
 - `--experimental-merge-queue-size` (dropped, row 32) on a server where the writer is the limit.
+- `--experimental-writer-leaf-finger` (row 33) on a server (c8gd.8xlarge, hackernews 1M), its batch time on a quiet machine, and its cost on the databases whose puts arrive in no order.
 
 ## Adding a result
 
