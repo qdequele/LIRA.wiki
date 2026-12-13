@@ -1,10 +1,10 @@
 # Launch options
 
-> Generated on 2026-12-13 from LIRA commit `de31b8d96` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-13 from LIRA commit `bf5c0e79d` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
-67 options of the `meilisearch` binary, from `--help`. Each one can also be set by its environment variable or in the configuration file.
+69 options of the `meilisearch` binary, from `--help`. Each one can also be set by its environment variable or in the configuration file.
 
 | Option | Environment variable | Default | LIRA | Description |
 |---|---|---|---|---|
@@ -21,6 +21,8 @@
 | `--experimental-enable-logs-route` | `MEILI_EXPERIMENTAL_ENABLE_LOGS_ROUTE` |  |  | Experimental logs route feature. For more information, see: <https://github.com/orgs/meilisearch/discussions/721> |
 | `--experimental-enable-metrics` | `MEILI_EXPERIMENTAL_ENABLE_METRICS` |  |  | Experimental metrics feature. For more information, see: <https://github.com/meilisearch/meilisearch/discussions/3518> |
 | `--experimental-enable-tasks-streaming-route` | `MEILI_EXPERIMENTAL_ENABLE_TASKS_STREAMING_ROUTE` |  |  | Experimental tasks and batches routes feature. For more information, see: <https://github.com/orgs/meilisearch/discussions/889> |
+| `--experimental-equality-only-facet-values` | `MEILI_EXPERIMENTAL_EQUALITY_ONLY_FACET_VALUES` |  | **`LIRA only`** | Experimental: a field that is faceted only for equality filters (no comparison, no sort, no `:asc`/`:desc` ranking rule, not the distinct attribute, no facet search, not a geo field) keeps no per-document facet values (`field_id_docid_facet_f64s` and… |
+| `--experimental-equality-only-number-levels` | `MEILI_EXPERIMENTAL_EQUALITY_ONLY_NUMBER_LEVELS` |  | **`LIRA only`** | Experimental: a number field that is faceted only for equality filters (`=`, `!=`, `IN`), with no comparison, no sort and no `:asc`/`:desc` ranking rule, gets no facet levels above level 0, as string fields already do. These filters only read level 0. Off by… |
 | `--experimental-legacy-search-default` | `MEILI_EXPERIMENTAL_LEGACY_SEARCH` |  |  | Experimental legacy search feature. |
 | `--experimental-limit-batched-tasks-total-size` <EXPERIMENTAL_LIMIT_BATCHED_TASKS_TOTAL_SIZE> | `MEILI_EXPERIMENTAL_LIMIT_BATCHED_TASKS_TOTAL_SIZE` |  |  | Experimentally controls the maximum total size, in bytes, of tasks that will be processed simultaneously. When unspecified, defaults to half of the maximum indexing memory and clamped to 10 GiB. |
 | `--experimental-logs-mode` <EXPERIMENTAL_LOGS_MODE> | `MEILI_EXPERIMENTAL_LOGS_MODE` | `HUMAN` |  | Experimental logs mode feature. For more information, see: <https://github.com/orgs/meilisearch/discussions/723> |

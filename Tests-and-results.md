@@ -39,12 +39,13 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 31 | Extraction caches split into key ranges before the merge (`--experimental-range-cache-buckets`) | 2026-12-13 | Speed | Laptop, local and indicative (TREC-COVID, ordered writes on, medians of 4 runs): batch 16.8 → 23.6 s, "merging word proximity" 3.78 → 7.98 s; databases and answers identical | Dropped, code removed (last commit `a63f1cdaa`) | [Indexing](Tests-Indexing) |
 | 32 | Size of the queue between the merge and the writer (`--experimental-merge-queue-size`) | 2026-12-13 | Speed | Laptop, same method, 4 GiB queue: batch 16.8 → 18.2 s, within noise; the merge never waited for the writer | Dropped, code removed (last commit `a63f1cdaa`) | [Indexing](Tests-Indexing) |
 | 33 | ZeroDB's leaf finger for the database writer (`--experimental-writer-leaf-finger`) | 2026-12-13 | Speed | Server, 2026-12-13, c8gd.8xlarge, 3 rounds, on top of the three options: import −9.3% on hackernews 1M (30.77 → 27.92 s) and −15.1% on TREC-COVID (10.85 → 9.21 s); with numeric cache keys too, −11.9% and −20.7%; ranges do not overlap; peak memory unchanged. Laptop: "waiting for database writes" 1.05 → 0.06 s. Same database entries off and on | Merged, [#58](https://github.com/qdequele/LIRA/pull/58) | [Indexing](Tests-Indexing) |
+| 34 | Fields filtered only for equality keep only what equality needs (`--experimental-equality-only-number-levels`, `--experimental-equality-only-facet-values`) | 2026-12-13 | Size, speed | Laptop under load, WANDS with 6 equality-only fields: index 643 → 310 MB (−52%) with the facet values option, "extracting facets" 0.67 → 0.32 s; number facet database 1.09 → 0.53 MB with the levels option; filters unchanged, same documents; facet counts identical, number order can differ; facet distribution +0.15 to 0.3 ms over many candidates and 3× faster over 1,261; search-time `distinct` up to +1.3 ms | Open, [#60](https://github.com/qdequele/LIRA/pull/60), off by default | [Indexing](Tests-Indexing) |
 
 ## Where the tests ran
 
 | Machine | Used for |
 |---|---|
-| MacBook, Apple Silicon, 12 cores, macOS | Rows 1 to 3, 7 to 11, 15, 16, 20, 25 to 27 and 30 to 32. For rows 8 to 10, 25 to 27 and 30 to 32 the machine was not idle |
+| MacBook, Apple Silicon, 12 cores, macOS | Rows 1 to 3, 7 to 11, 15, 16, 20, 25 to 27, 30 to 32 and 34. For rows 8 to 10, 25 to 27, 30 to 32 and 34 the machine was not idle |
 | AWS c8gd.8xlarge (Graviton4, 32 cores, local NVMe) | Rows 24 to 29 |
 | AWS c7i.4xlarge, IRBench's reference profile | Rows 13 and 19 |
 | IRBench `local` profile (macOS, Docker) | Row 12 |
@@ -60,11 +61,13 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 - **hackernews** (1,000,000 documents, ten files of 100,000): rows 24 to 26, 28 and 29.
 - **CQADupStack** (89,008 documents): row 9.
 - **IRBench scenarios** (product-search, community-qa, web-questions, covid-papers, covid-papers-abstracts) with bge-small-en-v1.5 vectors: rows 12, 13 and 19.
-- **IRBench lab datasets** (WANDS, BEIR SciFact, FiQA, NFCorpus, ESCI and the scenario corpora): rows 4, 5 and 6. SciFact, NFCorpus, FiQA and ESCI: row 22.
+- **IRBench lab datasets** (WANDS, BEIR SciFact, FiQA, NFCorpus, ESCI and the scenario corpora): rows 4, 5 and 6.
+- **WANDS** (42,994 products, 104 MB of NDJSON), with six fields filterable for equality only: row 34. SciFact, NFCorpus, FiQA and ESCI: row 22.
 - **Amazon ESCI products** (300,000 US products, as one index and as three shards): row 23.
 
 ## Not measured yet
 
+- The equality-only facet options (row 34) on a dataset with many distinct numbers, on updates, deletions and settings changes, and on a server.
 - LIRA against Meilisearch with vectors, filters or facets, with updates and deletions, and on an index larger than memory. Row 22 measures keyword search after one import.
 - Why LIRA main uses more memory than Meilisearch in row 22.
 - Throughput under concurrent load for the search quick wins and for `byPosition`.
