@@ -11,7 +11,7 @@
 | Word and facet docids sent to the database in key order | 2026-12-10, 2026-12-11 | Import into an empty index 15.2–16.0 → 12.3–13.1 s; waiting for database writes 3.17–3.42 → 0.51–0.54 s; an update gains little (laptop). On a 32-core server: no gain on TREC-COVID (23.6 → 22.9 s) and slower on hackernews (54.1 → 58.4 s), because the merges take longer. With batched frames (2026-12-11): hackernews 60.5 → 47.5 s with the option alone, 45.1 → 30.8 s with the three options (medians) | Merged, [#52](https://github.com/qdequele/LIRA/pull/52), off by default; batched frames merged, [#56](https://github.com/qdequele/LIRA/pull/56) |
 | Index batches on different indexes at the same time | 2026-12-09 | Two TREC-COVID imports into two indexes: median 31.0 → 26.0 s with 2 batches at a time (laptop, 6 threads). On a 32-core server, four imports into four indexes: 92.7 → 69.2 s with 4 batches at a time, 36.8 s with the three other options too | Merged, [#51](https://github.com/qdequele/LIRA/pull/51), off by default |
 | Indexing threads chosen from the search load | 2026-12-11 | On a 32-core server, hackernews 1M import: 38.3 → 35.9 s without searches; 38.1 → 35.5 s with 2 search clients (searches -5%); with 8 clients 15 threads, searches unchanged, import 38.5 → 39.1 s | Merged, [#55](https://github.com/qdequele/LIRA/pull/55), off by default |
-| Word caches keyed on word numbers | 2026-12-13 | Laptop, local and indicative (6 threads, TREC-COVID): "extracting words" 14 to 18% shorter and the batch 8 to 9% shorter than the old path; 6% and 5% shorter than `--experimental-word-pair-ids` alone; peak footprint +23 to +86 MB. Not measured on a server yet | Open, [#57](https://github.com/qdequele/LIRA/pull/57), off by default |
+| Word caches keyed on word numbers | 2026-12-13 | Laptop, local and indicative (6 threads, TREC-COVID): "extracting words" 14 to 18% shorter and the batch 8 to 9% shorter than the old path; 6% and 5% shorter than `--experimental-word-pair-ids` alone; peak footprint +23 to +86 MB. Not measured on a server yet | Merged, [#57](https://github.com/qdequele/LIRA/pull/57), off by default |
 
 ## 1. One tokenization for the word and proximity databases
 
@@ -510,7 +510,7 @@ The rows without searches and the burst were measured with the first rule; with 
 
 ## 10. Word caches keyed on word numbers
 
-Open in [#57](https://github.com/qdequele/LIRA/pull/57), behind `--experimental-numeric-cache-keys`, off by default. The entry of `CHANGES.md`:
+Merged on 2026-12-13 in [#57](https://github.com/qdequele/LIRA/pull/57), behind `--experimental-numeric-cache-keys`, off by default. The entry of `CHANGES.md`:
 
 > **Word caches keyed on word numbers, behind `--experimental-numeric-cache-keys`** (`CHANGES.md`, section 18)
 

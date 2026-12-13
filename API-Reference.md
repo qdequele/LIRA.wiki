@@ -94,8 +94,6 @@ These do not show in the OpenAPI file.
 
 ## Not merged
 
-[#57](https://github.com/qdequele/LIRA/pull/57) is open on 2026-12-13. It adds the launch option `--experimental-numeric-cache-keys`. The generated pages were made from its branch, so they list the option already.
-
 One pull request is open on 2026-12-06: [#34](https://github.com/qdequele/LIRA/pull/34). It adds two embedder settings, `quantization` (`none`, `binary` or `scalar`) and `oversampling` (1 to 100, 3 by default), and lets `rescore` work with scalar quantization. The generated pages do not list them yet.
 
 [#17](https://github.com/qdequele/LIRA/pull/17), [#18](https://github.com/qdequele/LIRA/pull/18) and [#19](https://github.com/qdequele/LIRA/pull/19) were merged on 2026-12-06 and add or remove no route, setting or launch option. #17 updates utoipa, which now writes nullable types as `Type | null` instead of `null | Type` on the generated pages. It also changes TLS behaviour: the server uses the aws-lc-rs provider, and outbound requests verify certificates with the platform verifier.
