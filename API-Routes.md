@@ -1,10 +1,10 @@
 # All routes
 
-> Generated on 2026-12-13 from LIRA commit `938e1b5ae merged with #60's bf5c0e79d` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-13 from LIRA commit `cbc3595cd (#62) with the launch options of #60 and #61` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
-156 routes, of which 9 are LIRA only. No route of Meilisearch is missing.
+159 routes, of which 12 are LIRA only. No route of Meilisearch is missing.
 
 ## Search
 
@@ -192,6 +192,9 @@ Details: [Index settings](API-Settings)
 | GET | `/indexes/{index_uid}/settings/typo-tolerance` | Get typoTolerance |  |
 | PATCH | `/indexes/{index_uid}/settings/typo-tolerance` | Update typoTolerance |  |
 | DELETE | `/indexes/{index_uid}/settings/typo-tolerance` | Reset typoTolerance |  |
+| GET | `/indexes/{index_uid}/settings/word-attribute-index` | Get wordAttributeIndex | **`LIRA only`** |
+| PUT | `/indexes/{index_uid}/settings/word-attribute-index` | Update wordAttributeIndex | **`LIRA only`** |
+| DELETE | `/indexes/{index_uid}/settings/word-attribute-index` | Reset wordAttributeIndex | **`LIRA only`** |
 | GET | `/indexes/{index_uid}/settings/word-position` | Get wordPosition |  |
 | PATCH | `/indexes/{index_uid}/settings/word-position` | Update wordPosition |  |
 | DELETE | `/indexes/{index_uid}/settings/word-position` | Reset wordPosition |  |

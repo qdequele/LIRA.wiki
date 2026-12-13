@@ -25,7 +25,7 @@ ONLY = "**`LIRA only`**"
 CHANGED = "**`LIRA changed`**"
 
 # Fields the OpenAPI file types as a plain string although a named schema lists their values.
-ENUM_OF_FIELD = {"proximityPrecision": "ProximityPrecisionView"}
+ENUM_OF_FIELD = {"proximityPrecision": "ProximityPrecisionView", "wordAttributeIndex": "WordAttributeIndexView"}
 
 # Wiki page -> tags of the OpenAPI file it holds.
 PAGES = [

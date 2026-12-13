@@ -1,6 +1,6 @@
 # Index settings
 
-> Generated on 2026-12-13 from LIRA commit `938e1b5ae merged with #60's bf5c0e79d` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-13 from LIRA commit `cbc3595cd (#62) with the launch options of #60 and #61` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
@@ -26,7 +26,8 @@ Index settings: every option you can configure for search and index behavior.
 | `dictionary` | array of string \| null | `[]` |  | Strings Meilisearch parses as a single term. Useful for names or domain terms. |
 | `synonyms` | map of array of string \| null | `{}` |  | Pairs of words or phrases treated as equivalent for search. Key maps to an array of [synonyms](https://www.meilisearch.com/docs/learn/relevancy/synonyms). |
 | `distinctAttribute` | string \| null |  |  | Field whose value must be unique in the returned documents. One document per distinct value. |
-| `proximityPrecision` | `byWord` \| `byAttribute` \| `byPosition` **`LIRA only`** \| null | `"byWord"` |  | Precision for the proximity ranking rule and phrase search: `byWord` (exact distance) or `byAttribute` (same attribute). The description is Meilisearch's: LIRA adds a value. |
+| `proximityPrecision` | `byWord` \| `byAttribute` \| `byPosition` **`LIRA only`** \| `none` **`LIRA only`** \| null | `"byWord"` |  | Precision for the proximity ranking rule and phrase search: `byWord` (exact distance), `byAttribute` (same attribute), `byPosition` (exact distance computed at search time) or `none` (no proximity ranking, no phrase… |
+| `wordAttributeIndex` | `always` \| `whenNeeded` \| null | `"always"` | **`LIRA only`** | When the index stores the words of each attribute: `always`, or `whenNeeded` (only when the ranking rules, the proximity precision or `stemming.disableOnAttributes` use them; `attributesToSearchOn` is then refused).… |
 | `typoTolerance` | [TypoSettings](#typosettings) \| null | `{"enabled": true, "minWordSizeForTypos": {"oneTypo": 5, "twoTypos": 9}, "disableOnWords": [], "disableOnAttributes": [], "disableOnNumbers": false}` |  | [Typo tolerance](https://www.meilisearch.com/docs/learn/relevancy/typo_tolerance_settings): enable/disable, minimum word length for typos, and where to disable it. |
 | `wordPosition` | [WordPositionSettings](#wordpositionsettings) \| null | `{"enabled": true}` |  | [Word position](https://www.meilisearch.com/docs/learn/relevancy/word_pisition_settings): enabled/disabled. |
 | `faceting` | [FacetingSettings](#facetingsettings) \| null | `{"maxValuesPerFacet": 100, "sortFacetValuesBy": {"*": "alpha"}}` |  | Related to [faceting](https://www.meilisearch.com/docs/learn/filtering_and_sorting/search_with_facet_filters): max facet values per facet and how facet values are sorted. |
@@ -321,6 +322,9 @@ Controls which filter operators are allowed for an attribute. This provides fine
 | GET | `/indexes/{index_uid}/settings/typo-tolerance` | Get typoTolerance |  |
 | PATCH | `/indexes/{index_uid}/settings/typo-tolerance` | Update typoTolerance |  |
 | DELETE | `/indexes/{index_uid}/settings/typo-tolerance` | Reset typoTolerance |  |
+| GET | `/indexes/{index_uid}/settings/word-attribute-index` | Get wordAttributeIndex | **`LIRA only`** |
+| PUT | `/indexes/{index_uid}/settings/word-attribute-index` | Update wordAttributeIndex | **`LIRA only`** |
+| DELETE | `/indexes/{index_uid}/settings/word-attribute-index` | Reset wordAttributeIndex | **`LIRA only`** |
 | GET | `/indexes/{index_uid}/settings/word-position` | Get wordPosition |  |
 | PATCH | `/indexes/{index_uid}/settings/word-position` | Update wordPosition |  |
 | DELETE | `/indexes/{index_uid}/settings/word-position` | Reset wordPosition |  |
@@ -959,7 +963,7 @@ Parameters:
 |---|---|---|---|---|---|
 | `index_uid` (required) | path | string |  |  | Unique identifier of the index. |
 
-Body (`application/json`): `byWord` | `byAttribute` | `byPosition` **`LIRA only`**
+Body (`application/json`): `byWord` | `byAttribute` | `byPosition` **`LIRA only`** | `none` **`LIRA only`**
 
 ### DELETE `/indexes/{index_uid}/settings/proximity-precision`
 
@@ -1308,6 +1312,44 @@ Body (`application/json`): [TypoSettings](#typosettings)
 **Reset typoTolerance.** 
 
 Resets the `typoTolerance` setting to its default value.
+
+Parameters:
+
+| Name | In | Type | Default | LIRA | Description |
+|---|---|---|---|---|---|
+| `index_uid` (required) | path | string |  |  | Unique identifier of the index. |
+
+### GET `/indexes/{index_uid}/settings/word-attribute-index`
+
+**Get wordAttributeIndex.** **`LIRA only`**
+
+Returns the current value of the `wordAttributeIndex` setting for the index.
+
+Parameters:
+
+| Name | In | Type | Default | LIRA | Description |
+|---|---|---|---|---|---|
+| `index_uid` (required) | path | string |  |  | Unique identifier of the index. |
+
+### PUT `/indexes/{index_uid}/settings/word-attribute-index`
+
+**Update wordAttributeIndex.** **`LIRA only`**
+
+Updates the `wordAttributeIndex` setting for the index.
+
+Parameters:
+
+| Name | In | Type | Default | LIRA | Description |
+|---|---|---|---|---|---|
+| `index_uid` (required) | path | string |  |  | Unique identifier of the index. |
+
+Body (`application/json`): `always` | `whenNeeded`
+
+### DELETE `/indexes/{index_uid}/settings/word-attribute-index`
+
+**Reset wordAttributeIndex.** **`LIRA only`**
+
+Resets the `wordAttributeIndex` setting to its default value.
 
 Parameters:
 

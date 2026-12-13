@@ -12,10 +12,10 @@ LIRA exposes the Meilisearch API of v1.60.0, plus what is listed on this page. S
 
 | | Count | LIRA only |
 |---|---:|---:|
-| Routes | 156 | 9 |
+| Routes | 159 | 12 |
 | Launch options | 70 | 11 |
 | Runtime experimental features | 16 | 0 |
-| Error codes | 295 | 3 |
+| Error codes | 296 | 4 |
 
 No route or field of Meilisearch v1.60.0 is missing from LIRA. One launch option and one error code are: `--experimental-no-edition-2024-for-settings` (`MEILI_EXPERIMENTAL_NO_EDITION_2024_FOR_SETTINGS`) and `unsupported_setting_for_legacy_indexer`, removed with the legacy indexer in [#21](https://github.com/qdequele/LIRA/pull/21). An instance started with that option does not start. The generated pages do not list what was removed.
 
@@ -39,6 +39,8 @@ No route or field of Meilisearch v1.60.0 is missing from LIRA. One launch option
 | **Equality-only facets without number levels** | Launch option `--experimental-equality-only-number-levels` (`MEILI_EXPERIMENTAL_EQUALITY_ONLY_NUMBER_LEVELS`, `experimental_equality_only_number_levels`) | Off: number fields filtered only for equality get facet levels, as in Meilisearch | [Indexing](Tests-Indexing) |
 | **Equality-only facets without per-document values** | Launch option `--experimental-equality-only-facet-values` (`MEILI_EXPERIMENTAL_EQUALITY_ONLY_FACET_VALUES`, `experimental_equality_only_facet_values`). Decided when an index is empty, then kept by the index | Off: every faceted field keeps its per-document values, as in Meilisearch | [Indexing](Tests-Indexing) |
 | **Documents compressed with a zstd dictionary** | Launch option `--experimental-documents-compression` (`MEILI_EXPERIMENTAL_DOCUMENTS_COMPRESSION`, `experimental_documents_compression`). Open in [#61](https://github.com/qdequele/LIRA/pull/61). The next batch that runs the indexer on an index compresses or decompresses its documents | Off: documents are stored as obkvs, as in Meilisearch | [Storage](Tests-Storage) |
+| **`none` proximity precision** | Value `none` of the `proximityPrecision` setting. Open in [#62](https://github.com/qdequele/LIRA/pull/62). No word pair or position database; the `proximity` rule is skipped, phrases of two words or more are refused (`invalid_search_q`), split words are not derived | `byWord`, as in Meilisearch | [Indexing](Tests-Indexing) |
+| **Words by attribute only when needed** | Setting `wordAttributeIndex` (`always`, `whenNeeded`), and `/indexes/{index_uid}/settings/word-attribute-index`. Open in [#62](https://github.com/qdequele/LIRA/pull/62). With `whenNeeded`, `word_fid_docids` and `word_prefix_fid_docids` are built only for the `attribute`, `attributeRank` and `exactness` rules, `byAttribute` and `stemming.disableOnAttributes`; `attributesToSearchOn` is otherwise refused (`invalid_search_attributes_to_search_on`) unless it lists all the searchable attributes. Error code `invalid_settings_word_attribute_index` | `always`, as in Meilisearch; shown by `GET /settings` only when `whenNeeded` | [Indexing](Tests-Indexing) |
 
 ## What LIRA changes
 
@@ -64,21 +66,28 @@ Every difference the script found between the two OpenAPI files:
 | Route | GET `/indexes/{index_uid}/settings/stemming` | Get stemming | [API-Settings](API-Settings) |
 | Route | PATCH `/indexes/{index_uid}/settings/stemming` | Update stemming | [API-Settings](API-Settings) |
 | Route | DELETE `/indexes/{index_uid}/settings/stemming` | Reset stemming | [API-Settings](API-Settings) |
+| Route | GET `/indexes/{index_uid}/settings/word-attribute-index` | Get wordAttributeIndex | [API-Settings](API-Settings) |
+| Route | PUT `/indexes/{index_uid}/settings/word-attribute-index` | Update wordAttributeIndex | [API-Settings](API-Settings) |
+| Route | DELETE `/indexes/{index_uid}/settings/word-attribute-index` | Reset wordAttributeIndex | [API-Settings](API-Settings) |
 | Value | `invalid_settings_stemming` in `Code` |  |  |
 | Value | `invalid_settings_experimental_stemming_rank_as_exact` in `Code` |  |  |
 | Value | `invalid_settings_experimental_stemming_max_variants` in `Code` |  |  |
+| Value | `invalid_settings_word_attribute_index` in `Code` |  |  |
 | Field | `quantization` in `EmbeddingSettings` |  |  |
 | Field | `rescore` in `EmbeddingSettings` | When true, the full-precision vectors are kept next to the quantized ones, and vector search rescores its results with them. |  |
 | Field | `oversampling` in `EmbeddingSettings` | How many neighbours a rescored search fetches for each result it returns. |  |
 | Default | `matchingStrategy` in `FacetSearchQuery` | `"frequency"`, where Meilisearch has `"last"` |  |
 | Value | `byPosition` in `ProximityPrecisionView` |  |  |
+| Value | `none` in `ProximityPrecisionView` |  |  |
 | Object | `Quantization` | How the vectors of an embedder are stored. |  |
 | Default | `matchingStrategy` in `SearchQuery` | `"frequency"`, where Meilisearch has `"last"` |  |
 | Default | `matchingStrategy` in `SearchQueryWithIndex` | `"frequency"`, where Meilisearch has `"last"` |  |
 | Object | `StemmingSettings` | Stemming: query words also match the indexed words sharing their stem. |  |
+| Object | `WordAttributeIndexView` |  |  |
 | Error code | `invalid_settings_experimental_stemming_max_variants` | The `experimentalStemmingMaxVariants` index setting value is invalid. It should be an integer between 1 and 100 or set to `null`. | [API-Error-codes](API-Error-codes) |
 | Error code | `invalid_settings_experimental_stemming_rank_as_exact` | The `experimentalStemmingRankAsExact` index setting value is invalid. It should be a boolean or set to `null`. | [API-Error-codes](API-Error-codes) |
 | Error code | `invalid_settings_stemming` | The `stemming` index setting value is invalid. It should be a boolean or set to `null`. | [API-Error-codes](API-Error-codes) |
+| Error code | `invalid_settings_word_attribute_index` | The `wordAttributeIndex` index setting value is invalid. It should be `always` or `whenNeeded`. | [API-Error-codes](API-Error-codes) |
 <!-- lira-only:end -->
 
 ## Differences outside the API description

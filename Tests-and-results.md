@@ -41,12 +41,13 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 33 | ZeroDB's leaf finger for the database writer (`--experimental-writer-leaf-finger`) | 2026-12-13 | Speed | Server, 2026-12-13, c8gd.8xlarge, 3 rounds, on top of the three options: import −9.3% on hackernews 1M (30.77 → 27.92 s) and −15.1% on TREC-COVID (10.85 → 9.21 s); with numeric cache keys too, −11.9% and −20.7%; ranges do not overlap; peak memory unchanged. Laptop: "waiting for database writes" 1.05 → 0.06 s. Same database entries off and on | Merged, [#58](https://github.com/qdequele/LIRA/pull/58) | [Indexing](Tests-Indexing) |
 | 34 | Fields filtered only for equality keep only what equality needs (`--experimental-equality-only-number-levels`, `--experimental-equality-only-facet-values`) | 2026-12-13 | Size, speed | Laptop under load, WANDS with 6 equality-only fields: index 643 → 310 MB (−52%) with the facet values option, "extracting facets" 0.67 → 0.32 s; number facet database 1.09 → 0.53 MB with the levels option; filters unchanged, same documents; facet counts identical, number order can differ; facet distribution +0.15 to 0.3 ms over many candidates and 3× faster over 1,261; search-time `distinct` up to +1.3 ms | Open, [#60](https://github.com/qdequele/LIRA/pull/60), off by default | [Indexing](Tests-Indexing) |
 | 35 | Documents compressed with a zstd dictionary (`--experimental-documents-compression`) | 2026-12-13 | Size, speed | Laptop under load (5.7 to 7.3), TREC-COVID, medians of 4 alternated runs: `documents` 363.9 → 129.1 MB (−65%), index file 1,702.9 → 1,457.4 MB (−14.4%); import 15.60 → 15.91 s, 10% update 3.20 → 3.21 s; search median +5% at 20 hits and +11% at 100 hits (2.26 → 2.51 ms); responses and exported documents byte-identical; switching an index on 1.94 s, off 1.36 s; a dump of a compressed index imports with the same documents | Open, [#61](https://github.com/qdequele/LIRA/pull/61), off by default | [Storage](Tests-Storage) |
+| 36 | An index without proximity or words by attribute (`proximityPrecision: none`, `wordAttributeIndex: whenNeeded`) | 2026-12-13 | Size, speed, relevance | Laptop under load (3.6 to 6.6), TREC-COVID, minimal settings with `rankingRules: ["words"]`, medians of 3 alternated runs: indexing 3.58 → 2.81 s (−22%), everything but `documents` 124.2 → 61.9 MB (−50%), index file 481.7 → 430.8 MB (−10.6%); search mean 0.79 → 0.34 ms. Of 200 responses, 84 identical, 60 differ only inside ties, 56 only by split words (`byAttribute` approximates them per attribute); nDCG@10 0.1895 → 0.1910. With the default rules: same size, nDCG@10 0.2021 → 0.1962 without proximity. Settings changes build `word-field-id-docids` in 3.74 s with the same entries, clear it in 0.02 s | Open, [#62](https://github.com/qdequele/LIRA/pull/62), opt-in | [Indexing](Tests-Indexing) |
 
 ## Where the tests ran
 
 | Machine | Used for |
 |---|---|
-| MacBook, Apple Silicon, 12 cores, macOS | Rows 1 to 3, 7 to 11, 15, 16, 20, 25 to 27, 30 to 32, 34 and 35. For rows 8 to 10, 25 to 27, 30 to 32, 34 and 35 the machine was not idle |
+| MacBook, Apple Silicon, 12 cores, macOS | Rows 1 to 3, 7 to 11, 15, 16, 20, 25 to 27, 30 to 32 and 34 to 36. For rows 8 to 10, 25 to 27, 30 to 32 and 34 to 36 the machine was not idle |
 | AWS c8gd.8xlarge (Graviton4, 32 cores, local NVMe) | Rows 24 to 29 |
 | AWS c7i.4xlarge, IRBench's reference profile | Rows 13 and 19 |
 | IRBench `local` profile (macOS, Docker) | Row 12 |
@@ -92,6 +93,8 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 - `--experimental-merge-queue-size` (dropped, row 32) on a server where the writer is the limit.
 - `--experimental-writer-leaf-finger` (row 33): document updates on a server, the finger without ordered writes, and its cost on the databases whose puts arrive in no order.
 - `--experimental-documents-compression` (row 35): memory, a server run, other datasets and larger documents, compression levels other than 3, the conversion of a large index, and retraining the dictionary.
+- `proximityPrecision: none` and `wordAttributeIndex: whenNeeded` (row 36): document updates, deletions and dumps of such an index (tested, not timed), other datasets, a server run, search under load.
+- Which part of the search time of `none` with the default rules (row 36) comes from skipping the proximity rule and which from not computing split words.
 
 ## Adding a result
 

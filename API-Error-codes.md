@@ -1,10 +1,10 @@
 # Error codes
 
-> Generated on 2026-12-13 from LIRA commit `938e1b5ae merged with #60's bf5c0e79d` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-13 from LIRA commit `cbc3595cd (#62) with the launch options of #60 and #61` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
-295 codes, of which 3 are LIRA only.
+296 codes, of which 4 are LIRA only.
 
 | Code | LIRA | Description |
 |---|---|---|
@@ -211,6 +211,7 @@
 | `invalid_settings_stop_words` |  | The value of stop words is invalid. It should be an empty array, an array of strings or set to `null`. |
 | `invalid_settings_synonyms` |  | The value of the synonyms is invalid. It should either be an object or set to `null`. |
 | `invalid_settings_typo_tolerance` |  | This error occurs if: |
+| `invalid_settings_word_attribute_index` | **`LIRA only`** | The `wordAttributeIndex` index setting value is invalid. It should be `always` or `whenNeeded`. |
 | `invalid_settings_word_position` |  | This error occurs if: |
 | `invalid_similar_attributes_to_retrieve` |  | `attributesToRetrieve` is invalid. It should be an array of strings, a string, or set to null. |
 | `invalid_similar_embedder` |  | `embedder` is invalid. It should be a string corresponding to the name of a configured embedder. |
