@@ -12,8 +12,8 @@
 | Index batches on different indexes at the same time | 2026-12-09 | Two TREC-COVID imports into two indexes: median 31.0 → 26.0 s with 2 batches at a time (laptop, 6 threads). On a 32-core server, four imports into four indexes: 92.7 → 69.2 s with 4 batches at a time, 36.8 s with the three other options too | Merged, [#51](https://github.com/qdequele/LIRA/pull/51), off by default |
 | Indexing threads chosen from the search load | 2026-12-11 | On a 32-core server, hackernews 1M import: 38.3 → 35.9 s without searches; 38.1 → 35.5 s with 2 search clients (searches -5%); with 8 clients 15 threads, searches unchanged, import 38.5 → 39.1 s | Merged, [#55](https://github.com/qdequele/LIRA/pull/55), off by default |
 | Word caches keyed on word numbers | 2026-12-13 | Laptop, local and indicative (6 threads, TREC-COVID): "extracting words" 14 to 18% shorter and the batch 8 to 9% shorter than the old path; 6% and 5% shorter than `--experimental-word-pair-ids` alone; peak footprint +23 to +86 MB. Not measured on a server yet | Merged, [#57](https://github.com/qdequele/LIRA/pull/57), off by default |
-| Fields filtered only for equality keep only what equality needs | 2026-12-13 | WANDS, 6 equality-only fields, laptop under load: index 643 → 310 MB (−52%) with `--experimental-equality-only-facet-values`, "extracting facets" 0.67 → 0.32 s; number facet database 1.09 → 0.53 MB with `--experimental-equality-only-number-levels`; filters unchanged and identical; facet distribution +0.15 to 0.3 ms over many candidates, 3× faster over few; search-time `distinct` up to +1.3 ms | Open, [#60](https://github.com/qdequele/LIRA/pull/60), off by default |
-| An index without proximity or words by attribute (`proximityPrecision: none`, `wordAttributeIndex: whenNeeded`) | 2026-12-13 | TREC-COVID, laptop under load, minimal settings ranked by the words: indexing 3.58 → 2.81 s (−22%), everything but the documents 124.2 → 61.9 MB (−50%), index file 481.7 → 430.8 MB; search mean 0.79 → 0.34 ms; same results except split words, nDCG@10 0.1895 → 0.1910 | Open, [#62](https://github.com/qdequele/LIRA/pull/62), opt-in |
+| Fields filtered only for equality keep only what equality needs | 2026-12-13 | WANDS, 6 equality-only fields, laptop under load: index 643 → 310 MB (−52%) with `--experimental-equality-only-facet-values`, "extracting facets" 0.67 → 0.32 s; number facet database 1.09 → 0.53 MB with `--experimental-equality-only-number-levels`; filters unchanged and identical; facet distribution +0.15 to 0.3 ms over many candidates, 3× faster over few; search-time `distinct` up to +1.3 ms | Merged, [#60](https://github.com/qdequele/LIRA/pull/60), off by default |
+| An index without proximity or words by attribute (`proximityPrecision: none`, `wordAttributeIndex: whenNeeded`) | 2026-12-13 | TREC-COVID, laptop under load, minimal settings ranked by the words: indexing 3.58 → 2.81 s (−22%), everything but the documents 124.2 → 61.9 MB (−50%), index file 481.7 → 430.8 MB; search mean 0.79 → 0.34 ms; same results except split words, nDCG@10 0.1895 → 0.1910 | Merged, [#62](https://github.com/qdequele/LIRA/pull/62), opt-in |
 
 ## 1. One tokenization for the word and proximity databases
 
@@ -692,7 +692,7 @@ Measured on 2026-12-13 on an AWS `c8gd.8xlarge` in `eu-west-1` (32 vCPU, Gravito
 
 ## 14. Fields filtered only for equality keep only what equality needs
 
-Open on 2026-12-13 in [#60](https://github.com/qdequele/LIRA/pull/60), behind `--experimental-equality-only-number-levels` and `--experimental-equality-only-facet-values`, both off by default. The entry of `CHANGES.md`:
+Merged on 2026-12-13 in [#60](https://github.com/qdequele/LIRA/pull/60), behind `--experimental-equality-only-number-levels` and `--experimental-equality-only-facet-values`, both off by default. The entry of `CHANGES.md`:
 
 > **Fields filtered only for equality keep only what equality needs, behind two options** (`CHANGES.md`, section 20)
 
@@ -755,7 +755,7 @@ Measured on 2026-12-13 on a MacBook (Apple silicon, 12 cores, 32 GiB) that other
 
 ## 15. An index without proximity or words by attribute: `proximityPrecision: none` and `wordAttributeIndex: whenNeeded`
 
-Open on 2026-12-13 in [#62](https://github.com/qdequele/LIRA/pull/62). Two index settings, both opt-in: the defaults stay `byWord` and `always`. The entry of `CHANGES.md`:
+Merged on 2026-12-13 in [#62](https://github.com/qdequele/LIRA/pull/62). Two index settings, both opt-in: the defaults stay `byWord` and `always`. The entry of `CHANGES.md`:
 
 > **`proximityPrecision: none` and `wordAttributeIndex: whenNeeded`: an index without proximity or words by attribute** (`CHANGES.md`, section 22)
 

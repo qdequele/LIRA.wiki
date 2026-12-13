@@ -242,7 +242,7 @@ The rankings are byte-identical (same `rankings_sha256` for the two engines in e
 
 ## 7. Documents compressed with a zstd dictionary, behind `--experimental-documents-compression`
 
-Status: open ([#61](https://github.com/qdequele/LIRA/pull/61)). Off by default. Copied from `CHANGES.md` entry 21.
+Status: merged on 2026-12-13 ([#61](https://github.com/qdequele/LIRA/pull/61)). Off by default. Copied from `CHANGES.md` entry 21.
 
 **What**
 
