@@ -554,3 +554,66 @@ Not measured yet on a server (AWS `c8gd.8xlarge`, 16 indexing threads, hackernew
 - The word numbers are per thread and live for the whole extraction, so a thread's word table grows with the distinct words it sees. It sits in the same allocator as the caches and counts toward their memory limit, but a spill does not free it: on a corpus with many distinct words, the caches spill earlier than on the old path.
 - A spill renders the key of every new entry once, which costs the time the old path spent on building the key.
 - Document updates and deletions were tested for equality only; their speed was not measured.
+
+## 11. Extraction caches split into key ranges before the merge (dropped)
+
+Dropped on 2026-12-13: never merged, and the code was removed. It was the option `--experimental-range-cache-buckets`, off by default, on the branch `qdequele/merge-range-buckets-c66e5c`, last commit `a63f1cdaa` (local only, never pushed; the branch was deleted, so the commit can be found only by its SHA until git prunes it).
+
+**What was tried**
+
+- With ordered writes (section 7), every hash bucket of the extraction caches holds keys from the whole key space, so the writer receives a merge of all the buckets, and the slowest bucket holds back the others.
+- The option split the buckets again when the caches were frozen, into as many key ranges as there were buckets. The bounds were quantiles of a sample of the keys held in memory: 256 samples per range, taken from each cache in proportion to its size. Each in-memory entry went to its range; the spilled files were shared by every range, and each range read them from its lower bound to its upper bound.
+- Each range was merged on its own thread. With ordered writes, the ranges went to the writer one after the other, with no key-order sequencer; a range that was ahead buffered its share of 256 MiB. Without ordered writes, the ranges were merged in parallel.
+- The databases were byte-identical with the option on and off (a milli test compared every database).
+
+**Result**
+
+Measured on 2026-12-13 on a MacBook (Apple M6, 12 cores, 32 GiB), local and indicative: other sessions used the machine during the runs (load average 4 to 10). Import of TREC-COVID (171,331 documents) with `--experimental-ordered-index-writes`, 4 runs of each configuration, alternated with the option off and with section 12. Medians from the batch progress trace:
+
+| Configuration | Batch | Merging word caches | Merging word proximity | Extracting words | Peak memory |
+|---|---|---|---|---|---|
+| Off | 16.8 s | 2.46 s | 3.78 s | 7.76 s | 3.24 GB |
+| Range buckets | 23.6 s | 3.15 s | 7.98 s | 7.92 s | 3.29 GB |
+
+- The import was 40% longer with the option on. Merging the word proximity caches took twice as long, and every run with the option on was slower than every run without it.
+- The answers to the 100 TREC-COVID queries were the same.
+- "Waiting for database writes" stayed under 0.1 s in every run: on this machine the writer was not the limit.
+
+**Why it was dropped**
+
+It was slower, with no case where it helped. The likely cause, not profiled: the split ran on one thread (the in-memory caches cannot move between threads), with one more pass over every entry, and with ordered writes the ranges reached the writer one at a time, so the merge of the next range could not overlap much with the current one.
+
+**What it would take to revisit**
+
+- A split that runs in parallel, or bucketing by range at insertion instead of at freeze time.
+- Ranges merged ahead of the writer with a deeper lookahead, and a profile of the merge step to confirm the cause.
+- A measurement on a server where the writer is the limit.
+
+## 12. Size of the queue between the merge and the writer (dropped)
+
+Dropped on 2026-12-13: never merged, and the code was removed. It was the option `--experimental-merge-queue-size`, a byte size, unset by default, on the same branch as section 11 (last commit `a63f1cdaa`).
+
+**What was tried**
+
+- The queue (BBQueue) between the extraction threads and the database writer takes the larger of 5% of the indexing memory and 50 MiB per thread. The option replaced this size, with a floor of 1 MiB per indexing thread.
+- The idea: when the writer is slower than the merge, the merge threads wait for room in the queue; a larger queue lets them finish sooner.
+- The databases were byte-identical with a 4 MiB queue and with the default.
+
+**Result**
+
+Measured on 2026-12-13 with the method of section 11 (local and indicative), with `--experimental-merge-queue-size 4GiB`:
+
+| Configuration | Batch | Merging word caches | Merging word proximity | Extracting words | Peak memory |
+|---|---|---|---|---|---|
+| Default | 16.8 s | 2.46 s | 3.78 s | 7.76 s | 3.24 GB |
+| 4 GiB | 18.2 s | 2.84 s | 3.19 s | 8.61 s | 3.42 GB |
+
+- No gain: the differences are within the noise of the machine, and peak memory was 0.2 GB higher. The answers to the 100 queries were the same.
+
+**Why it was dropped**
+
+No gain was measured. "Waiting for database writes" stayed under 0.1 s with the default size, so the merge never waited for room in the queue: a larger queue had nothing to remove.
+
+**What it would take to revisit**
+
+It was measured only where the writer was never the limit. On a server where the writer is the limit and the queue fills (for example hackernews 1M on the c8gd.8xlarge), a larger queue could still show a gain: measure "waiting for database writes" there first.
