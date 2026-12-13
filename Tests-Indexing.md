@@ -620,7 +620,7 @@ It was measured only where the writer was never the limit. On a server where the
 
 ## 13. ZeroDB's leaf finger for the database writer
 
-Open in [#58](https://github.com/qdequele/LIRA/pull/58), behind `--experimental-writer-leaf-finger`, off by default. The entry of `CHANGES.md`:
+Merged on 2026-12-13 in [#58](https://github.com/qdequele/LIRA/pull/58), behind `--experimental-writer-leaf-finger`, off by default. The entry of `CHANGES.md`:
 
 > **ZeroDB's leaf finger for the database writer, behind `--experimental-writer-leaf-finger`** (`CHANGES.md`, section 19)
 
