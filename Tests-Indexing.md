@@ -8,9 +8,9 @@
 | The legacy indexer is removed | 2026-12-06 | Every suite run passes without it; about 9,100 lines removed. No speed or size measured | Merged, [#21](https://github.com/qdequele/LIRA/pull/21) |
 | Spilled extraction caches sorted and written in parallel | 2026-12-09, 2026-12-11 | TREC-COVID import on a 32-core server: 26.0 → 16.1 s at 16 threads, 23.4 → 14.2 s at 32; no change at 8 threads. One binary, option off and on: 23.6 → 15.3 s, hackernews 54.1 → 38.1 s | Merged, [#48](https://github.com/qdequele/LIRA/pull/48) and [#50](https://github.com/qdequele/LIRA/pull/50), off by default |
 | Word pairs computed on word numbers | 2026-12-10, 2026-12-11 | "Extracting words" 10 to 13% shorter, batch 4 to 8% shorter on TREC-COVID (laptop, 6 threads). On a 32-core server "extracting words" is about 10% shorter and the batch does not get measurably shorter | Merged, [#53](https://github.com/qdequele/LIRA/pull/53), off by default |
-| Word and facet docids sent to the database in key order | 2026-12-10 | Import into an empty index 15.2–16.0 → 12.3–13.1 s; waiting for database writes 3.17–3.42 → 0.51–0.54 s; an update gains little (laptop). On a 32-core server: no gain on TREC-COVID (23.6 → 22.9 s) and slower on hackernews (54.1 → 58.4 s), because the merges take longer | Merged, [#52](https://github.com/qdequele/LIRA/pull/52), off by default |
+| Word and facet docids sent to the database in key order | 2026-12-10, 2026-12-11 | Import into an empty index 15.2–16.0 → 12.3–13.1 s; waiting for database writes 3.17–3.42 → 0.51–0.54 s; an update gains little (laptop). On a 32-core server: no gain on TREC-COVID (23.6 → 22.9 s) and slower on hackernews (54.1 → 58.4 s), because the merges take longer. With batched frames (2026-12-11): hackernews 60.5 → 47.5 s with the option alone, 45.1 → 30.8 s with the three options (medians) | Merged, [#52](https://github.com/qdequele/LIRA/pull/52), off by default; batched frames open, [#56](https://github.com/qdequele/LIRA/pull/56) |
 | Index batches on different indexes at the same time | 2026-12-09 | Two TREC-COVID imports into two indexes: median 31.0 → 26.0 s with 2 batches at a time (laptop, 6 threads). On a 32-core server, four imports into four indexes: 92.7 → 69.2 s with 4 batches at a time, 36.8 s with the three other options too | Merged, [#51](https://github.com/qdequele/LIRA/pull/51), off by default |
-| Indexing threads chosen from the search load | 2026-12-11 | On a 32-core server, hackernews 1M import: 38.3 → 35.9 s without searches; 38.1 → 35.5 s with 2 search clients (searches -5%); with 8 clients 15 threads, searches unchanged, import 38.5 → 39.1 s | Open, [#55](https://github.com/qdequele/LIRA/pull/55), off by default |
+| Indexing threads chosen from the search load | 2026-12-11 | On a 32-core server, hackernews 1M import: 38.3 → 35.9 s without searches; 38.1 → 35.5 s with 2 search clients (searches -5%); with 8 clients 15 threads, searches unchanged, import 38.5 → 39.1 s | Merged, [#55](https://github.com/qdequele/LIRA/pull/55), off by default |
 
 ## 1. One tokenization for the word and proximity databases
 
@@ -321,7 +321,7 @@ Measured on 2026-12-11 on an AWS `c8gd.8xlarge` (32 vCPU, 16 indexing threads), 
 
 ## 7. Word and facet docids reach the database in key order
 
-Merged on 2026-12-10 in [#52](https://github.com/qdequele/LIRA/pull/52), behind `--experimental-ordered-index-writes`, off by default. The entry of `CHANGES.md`:
+Merged on 2026-12-10 in [#52](https://github.com/qdequele/LIRA/pull/52), behind `--experimental-ordered-index-writes`, off by default. The batched frames that fix its slow merge are open in [#56](https://github.com/qdequele/LIRA/pull/56). The entry of `CHANGES.md`:
 
 > **Word and facet docids reach the database in key order** (`CHANGES.md`, section 15)
 
@@ -333,7 +333,8 @@ Merged on 2026-12-10 in [#52](https://github.com/qdequele/LIRA/pull/52), behind 
 - The buckets are still merged in parallel, one thread each. They write their entries into bounded queues of 256 KiB chunks, and the calling thread interleaves the queues by key before it sends the entries to the writer. The buckets hold disjoint keys, so the result is one ascending stream per database.
 - The word and facet databases turn on ZeroDB's sequential writes (`Env::set_sequential_writes`, ZeroDB ADR-0015) right before the merge writes them. A put whose key sorts after the last key of the tree skips the descent from the root. The setting is not stored in the file. A write transaction reads it the first time it writes to a database, so it applies to the current batch. With the option off it is never turned on.
 - A merged entry whose key is longer than 65,535 bytes, or whose value is longer than 4 GiB, is refused with an internal error, because the chunk header stores the lengths on two and four bytes.
-- Files changed: `crates/milli/src/update/new/extract/cache.rs`, `crates/milli/src/update/new/merger.rs`, `crates/milli/src/update/new/channel.rs`, `crates/milli/src/index.rs`, `crates/milli/src/update/indexer_config.rs`, and the option in `crates/meilisearch/src/option.rs`, `lib.rs` and the analytics. Meilisearch v1.60.0 sends the keys in the old order and has no sequential writes (LMDB has none).
+- The thread that interleaves the queues sends the entries to the writer in batched frames ([#56](https://github.com/qdequele/LIRA/pull/56)). A new frame kind, `EntryHeader::DbOperations`, holds many operations, each with its database, its key, and its value or a deletion. `DbOperationsBatch` fills a frame of up to 64 KiB (less if the BBQueue max grant is smaller) and sends it with one grant and one commit, where each entry used to take its own. An entry too large for a batch, or with a key the database refuses, goes through the single-entry path after the pending batch, so the order is kept. The writer applies each operation with the same put, delete and error handling. With the option off, nothing of this is used.
+- Files changed: `crates/milli/src/update/new/extract/cache.rs`, `crates/milli/src/update/new/merger.rs`, `crates/milli/src/update/new/channel.rs`, `crates/milli/src/update/new/indexer/write.rs` (batched frames), `crates/milli/src/index.rs`, `crates/milli/src/update/indexer_config.rs`, and the option in `crates/meilisearch/src/option.rs`, `lib.rs` and the analytics. Meilisearch v1.60.0 sends the keys in the old order and has no sequential writes (LMDB has none).
 
 **Why**
 
@@ -374,12 +375,25 @@ Measured on 2026-12-11 on an AWS `c8gd.8xlarge` (32 vCPU, 16 indexing threads), 
 - The size of the database directory after the import changes: 1,215 MB against 1,505 MB on TREC-COVID, 4,429 MB against 4,138 MB on hackernews. The cause was not looked for.
 - Peak resident memory does not move (7.4 GB, 9.4 GB). No task failed, and the answers to the 100 TREC-COVID queries are identical with the option off and on.
 
+Cause of the slower merge, profiled on 2026-12-11 on the same server: one hackernews import with the option on, under `perf record` at 199 Hz. The thread that interleaves the queues and sends the entries to the writer spent 3,177 samples, about 16 s, in the BBQueue `grant` called from `write_key_value`, most of them spinning on its atomic swap. It took one grant and one commit per entry. The batched frames described in "What" fix this.
+
+Batched frames, measured on 2026-12-11 on an AWS `c8gd.8xlarge` in `eu-west-1` (32 vCPU). Two binaries, `main` at `7459e16` and the same commit with the batched frames, three rounds; in each round every configuration ran once, one after the other. Hackernews: 1,000,000 documents in ten files of 100,000, sent as ten requests to one index with `by` filterable and `score` and `time` sortable; the time runs from the first request to the end of the last task. Each cell gives the three runs and their median.
+
+| Hackernews, ten requests | Before the batched frames | After | Change of the median |
+|---|---|---|---|
+| Ordered writes alone | 60.1, 60.5, 60.7 s (60.5 s) | 46.9, 47.5, 48.0 s (47.5 s) | -21% |
+| Parallel cache freeze, word pair ids and ordered writes | 44.3, 45.1, 45.5 s (45.1 s) | 30.6, 30.8, 31.8 s (30.8 s) | -32% |
+
+- In the same rounds, all options off took 53.5, 54.1 and 54.3 s (54.1 s), and the parallel cache freeze alone 38.3, 38.3 and 38.4 s (38.3 s). With the batched frames, ordered writes alone are now faster than all options off, and the three options together faster than the cache freeze alone.
+- TREC-COVID, in the same rounds (one request, 171,331 documents): ordered writes alone 22.5, 22.9, 23.1 s (22.9 s) before and 17.6, 17.8, 17.8 s (17.8 s) after; the three options 14.5 s before and 9.0 s after in all three runs.
+- No task failed. On hackernews, peak resident memory (`VmHWM`) stays at 9.0–9.1 GiB and the database directory at 4,400–4,454 MiB, before and after.
+
 **Limits**
 
 - The update case gains little. Its keys land inside the tree, between existing keys, where the rightmost-leaf finger does not apply, and each put still descends from the root: about 70% of the replayed put time is that descent. A prototype of a finger that serves any leaf, in ZeroDB (draft ADR-0053, not merged, needs approval), brings "waiting for database writes" in the update case from 1.81 s to 1.13–1.21 s and the batch from 8.7–8.9 s to 7.4–7.8 s, with the same answers, measured the same way through a local `[patch]` against ZeroDB `462d66f`. LIRA does not use it.
-- Each merge starts one thread per bucket, so as many threads as rayon has, next to the rayon pool, and one thread interleaves their output. On the 32-vCPU server the merges take longer with the option than without (see the result). Which part is slow, the single interleaving thread or the sorted merge of each bucket, was not profiled.
+- Each merge starts one thread per bucket, so as many threads as rayon has, next to the rayon pool, and one thread interleaves their output. Without the batched frames, the interleaving thread spends its time in the BBQueue grant of each entry (see the result). With them, ordered writes are faster on the 32-vCPU server; the time of each merge step with the batched frames was not broken down.
 - Replacing the lock taken by `flume`'s `len` on every frame with an atomic flag was tried and dropped: no measurable change (indexing 10.76 s against 10.90 s, minimum of three runs), likely because each merge now sends its frames from one thread.
-- Not measured yet: document updates and deletions on a server, and a profile of the merge with the option on.
+- Not measured yet: document updates and deletions on a server, and the time of each merge step with the batched frames.
 
 ## 8. Index batches on different indexes at the same time
 
@@ -436,7 +450,7 @@ Measured on 2026-12-11 on an AWS `c8gd.8xlarge` (32 vCPU, 64 GiB, 16 indexing th
 
 ## 9. Indexing threads chosen from the search load
 
-Open in [#55](https://github.com/qdequele/LIRA/pull/55), not merged, behind `--experimental-adaptive-indexing-threads`, off by default. The entry of `CHANGES.md`:
+Merged on 2026-12-11 in [#55](https://github.com/qdequele/LIRA/pull/55), behind `--experimental-adaptive-indexing-threads`, off by default. The entry of `CHANGES.md`:
 
 > **Indexing threads chosen from the search load (experimental)** (`CHANGES.md`, section 17)
 

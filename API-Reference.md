@@ -1,6 +1,6 @@
 # State of the API
 
-LIRA exposes the Meilisearch API of v1.60.0, plus what is listed on this page. State of 2026-12-09: LIRA `main` at `b67f7aa28`, plus the unmerged search-threads branch of [#49](https://github.com/qdequele/LIRA/pull/49) at `462363a2f`, which adds one launch option.
+LIRA exposes the Meilisearch API of v1.60.0, plus what is listed on this page. State of 2026-12-13: LIRA `main` at `685559b38`.
 
 ## How these pages are made
 
@@ -13,7 +13,7 @@ LIRA exposes the Meilisearch API of v1.60.0, plus what is listed on this page. S
 | | Count | LIRA only |
 |---|---:|---:|
 | Routes | 156 | 9 |
-| Launch options | 60 | 1 |
+| Launch options | 65 | 6 |
 | Runtime experimental features | 16 | 0 |
 | Error codes | 295 | 3 |
 
@@ -33,6 +33,7 @@ No route or field of Meilisearch v1.60.0 is missing from LIRA. One launch option
 | **Word pairs on word numbers** | Launch option `--experimental-word-pair-ids` (`MEILI_EXPERIMENTAL_WORD_PAIR_IDS`, `experimental_word_pair_ids`) | Off: pairs are compared as strings, as in Meilisearch | [Indexing](Tests-Indexing) |
 | **Index writes in key order** | Launch option `--experimental-ordered-index-writes` (`MEILI_EXPERIMENTAL_ORDERED_INDEX_WRITES`, `experimental_ordered_index_writes`) | Off: the merge and the writer behave as in Meilisearch | [Indexing](Tests-Indexing) |
 | **Index batches on several indexes at once** | Launch option `--experimental-max-concurrent-index-batches <N>` (`MEILI_EXPERIMENTAL_MAX_CONCURRENT_INDEX_BATCHES`, `experimental_max_concurrent_index_batches`) | `1`: one batch at a time, as in Meilisearch | [Indexing](Tests-Indexing) |
+| **Indexing threads chosen from the search load** | Launch option `--experimental-adaptive-indexing-threads` (`MEILI_EXPERIMENTAL_ADAPTIVE_INDEXING_THREADS`, `experimental_adaptive_indexing_threads`) | Off: every batch uses the indexing thread pool built at startup, as in Meilisearch | [Indexing](Tests-Indexing) |
 
 ## What LIRA changes
 
