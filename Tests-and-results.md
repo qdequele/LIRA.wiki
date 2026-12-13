@@ -1,6 +1,6 @@
 # Tests and results
 
-Every test and measurement recorded for LIRA, with where its result is. State of 2026-12-13, LIRA `main` at `685559b38`.
+Every test and measurement recorded for LIRA, with where its result is. State of 2026-12-13, LIRA `main` at `a15c0ab98`.
 
 The rule of `CHANGES.md` applies here too: a result is on these pages only when it was measured, with its date and its method. What is not measured is listed at the end.
 
@@ -34,13 +34,14 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 26 | Word and facet docids sent to the database in key order (`--experimental-ordered-index-writes`) | 2026-12-10, 2026-12-11 | Speed | Laptop: import into an empty index 15.2–16.0 → 12.3–13.1 s, waiting for database writes 3.17–3.42 → 0.51–0.54 s; update 9.9–10.9 → 9.2–10.6 s; answers identical. 32-core server: TREC-COVID 23.6 → 22.9 s, hackernews 54.1 → 58.4 s (slower): the wait for the writer drops by 75% but "merging word proximity" grows by 37 to 74% | Merged, [#52](https://github.com/qdequele/LIRA/pull/52), off by default | [Indexing](Tests-Indexing) |
 | 27 | Index batches on different indexes at the same time (`--experimental-max-concurrent-index-batches`) | 2026-12-09, 2026-12-11 | Speed | Two imports into two indexes: median 31.0 → 26.0 s with 2 batches at a time and 6 threads; 34.1 → 22.8 s with 12 threads (1 run). 32-core server (2026-12-11), four imports into four indexes: 92.7 → 69.2 s with 4 batches at a time; 36.8 s with the three other options too; peak memory 10.3 → 14.2 GB | Merged, [#51](https://github.com/qdequele/LIRA/pull/51), defaults to 1 | [Indexing](Tests-Indexing) |
 | 28 | Indexing threads chosen from the search load (`--experimental-adaptive-indexing-threads`) | 2026-12-11 | Speed | 32-core server, 1M hackernews import while TREC-COVID is searched: without searches 38.3 → 35.9 s; 2 search clients 38.1 → 35.5 s, searches -5% (-17% with fixed 32 threads); 8 clients: 15 threads, searches unchanged, import +1.6%. A first rule of one thread per search cost searches 20% | Merged, [#55](https://github.com/qdequele/LIRA/pull/55), off by default | [Indexing](Tests-Indexing) |
-| 29 | Ordered index writes sent in batched frames (`--experimental-ordered-index-writes`) | 2026-12-11 | Speed | 32-core server, hackernews 1M, medians of three runs: ordered writes alone 60.5 → 47.5 s; with the parallel cache freeze and word pair ids 45.1 → 30.8 s. TREC-COVID 22.9 → 17.8 s and 14.5 → 9.0 s. The cause, profiled: one BBQueue grant and commit per entry | Open, [#56](https://github.com/qdequele/LIRA/pull/56), off by default | [Indexing](Tests-Indexing) |
+| 29 | Ordered index writes sent in batched frames (`--experimental-ordered-index-writes`) | 2026-12-11 | Speed | 32-core server, hackernews 1M, medians of three runs: ordered writes alone 60.5 → 47.5 s; with the parallel cache freeze and word pair ids 45.1 → 30.8 s. TREC-COVID 22.9 → 17.8 s and 14.5 → 9.0 s. The cause, profiled: one BBQueue grant and commit per entry | Merged, [#56](https://github.com/qdequele/LIRA/pull/56), off by default | [Indexing](Tests-Indexing) |
+| 30 | Word caches keyed on word numbers (`--experimental-numeric-cache-keys`) | 2026-12-13 | Speed | Laptop, local and indicative (6 threads, load average 5 to 11, TREC-COVID, medians): batch 14.48 → 13.18 s and "extracting words" 6.51 → 5.37 s against the old path; 13.86 → 13.16 s and 5.77 → 5.40 s against `--experimental-word-pair-ids` alone; peak footprint +23 to +86 MB; answers identical in 22 runs; every database identical in a unit test | Open, [#57](https://github.com/qdequele/LIRA/pull/57), off by default | [Indexing](Tests-Indexing) |
 
 ## Where the tests ran
 
 | Machine | Used for |
 |---|---|
-| MacBook, Apple Silicon, 12 cores, macOS | Rows 1 to 3, 7 to 11, 15, 16, 20, 25 to 27. For rows 8 to 10 and 25 to 27 the machine was not idle |
+| MacBook, Apple Silicon, 12 cores, macOS | Rows 1 to 3, 7 to 11, 15, 16, 20, 25 to 27 and 30. For rows 8 to 10, 25 to 27 and 30 the machine was not idle |
 | AWS c8gd.8xlarge (Graviton4, 32 cores, local NVMe) | Rows 24 to 29 |
 | AWS c7i.4xlarge, IRBench's reference profile | Rows 13 and 19 |
 | IRBench `local` profile (macOS, Docker) | Row 12 |
@@ -52,7 +53,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 
 ## Datasets
 
-- **TREC-COVID** (171,332 documents, 218 MB of NDJSON): rows 7 to 10 and 29, searched during the imports of row 28.
+- **TREC-COVID** (171,332 documents, 218 MB of NDJSON): rows 7 to 10, 29 and 30, searched during the imports of row 28.
 - **hackernews** (1,000,000 documents, ten files of 100,000): rows 24 to 26, 28 and 29.
 - **CQADupStack** (89,008 documents): row 9.
 - **IRBench scenarios** (product-search, community-qa, web-questions, covid-papers, covid-papers-abstracts) with bge-small-en-v1.5 vectors: rows 12, 13 and 19.
@@ -78,6 +79,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 - Why `--experimental-ordered-index-writes` changes the size of the database directory (row 26). The time of each merge step with the batched frames (row 29).
 - Rows 25 to 27 with document updates and deletions on a server, and at 32 indexing threads.
 - Document updates and deletions with `--experimental-word-pair-ids`.
+- `--experimental-numeric-cache-keys`: server measurement (c8gd.8xlarge, hackernews 1M), and the speed of document updates and deletions (row 30).
 - `--experimental-adaptive-indexing-threads` with expensive searches (filters, facets, vectors), with concurrent index batches, and its behaviour during a burst under the new margin.
 - `--experimental-max-concurrent-index-batches` with indexes of different sizes, with more than four batches at a time, and its search answers on the server runs.
 

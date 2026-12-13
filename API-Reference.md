@@ -13,7 +13,7 @@ LIRA exposes the Meilisearch API of v1.60.0, plus what is listed on this page. S
 | | Count | LIRA only |
 |---|---:|---:|
 | Routes | 156 | 9 |
-| Launch options | 65 | 6 |
+| Launch options | 66 | 7 |
 | Runtime experimental features | 16 | 0 |
 | Error codes | 295 | 3 |
 
@@ -34,6 +34,7 @@ No route or field of Meilisearch v1.60.0 is missing from LIRA. One launch option
 | **Index writes in key order** | Launch option `--experimental-ordered-index-writes` (`MEILI_EXPERIMENTAL_ORDERED_INDEX_WRITES`, `experimental_ordered_index_writes`) | Off: the merge and the writer behave as in Meilisearch | [Indexing](Tests-Indexing) |
 | **Index batches on several indexes at once** | Launch option `--experimental-max-concurrent-index-batches <N>` (`MEILI_EXPERIMENTAL_MAX_CONCURRENT_INDEX_BATCHES`, `experimental_max_concurrent_index_batches`) | `1`: one batch at a time, as in Meilisearch | [Indexing](Tests-Indexing) |
 | **Indexing threads chosen from the search load** | Launch option `--experimental-adaptive-indexing-threads` (`MEILI_EXPERIMENTAL_ADAPTIVE_INDEXING_THREADS`, `experimental_adaptive_indexing_threads`) | Off: every batch uses the indexing thread pool built at startup, as in Meilisearch | [Indexing](Tests-Indexing) |
+| **Word caches keyed on word numbers** | Launch option `--experimental-numeric-cache-keys` (`MEILI_EXPERIMENTAL_NUMERIC_CACHE_KEYS`, `experimental_numeric_cache_keys`). Includes `--experimental-word-pair-ids` | Off: the caches of the word databases are keyed on the bytes of the words, as in Meilisearch | [Indexing](Tests-Indexing) |
 
 ## What LIRA changes
 
@@ -92,6 +93,8 @@ These do not show in the OpenAPI file.
 | Version | `GET /version` reports `1.60.0`, as Meilisearch does. Nothing in the API says the server is LIRA |
 
 ## Not merged
+
+[#57](https://github.com/qdequele/LIRA/pull/57) is open on 2026-12-13. It adds the launch option `--experimental-numeric-cache-keys`. The generated pages were made from its branch, so they list the option already.
 
 One pull request is open on 2026-12-06: [#34](https://github.com/qdequele/LIRA/pull/34). It adds two embedder settings, `quantization` (`none`, `binary` or `scalar`) and `oversampling` (1 to 100, 3 by default), and lets `rescore` work with scalar quantization. The generated pages do not list them yet.
 
