@@ -13,7 +13,7 @@ LIRA exposes the Meilisearch API of v1.60.0, plus what is listed on this page. S
 | | Count | LIRA only |
 |---|---:|---:|
 | Routes | 156 | 9 |
-| Launch options | 66 | 7 |
+| Launch options | 70 | 11 |
 | Runtime experimental features | 16 | 0 |
 | Error codes | 295 | 3 |
 
@@ -38,6 +38,7 @@ No route or field of Meilisearch v1.60.0 is missing from LIRA. One launch option
 | **Leaf finger for the database writer** | Launch option `--experimental-writer-leaf-finger` (`MEILI_EXPERIMENTAL_WRITER_LEAF_FINGER`, `experimental_writer_leaf_finger`). Meant to be used with `--experimental-ordered-index-writes` | Off: each put descends from the root, as in Meilisearch | [Indexing](Tests-Indexing) |
 | **Equality-only facets without number levels** | Launch option `--experimental-equality-only-number-levels` (`MEILI_EXPERIMENTAL_EQUALITY_ONLY_NUMBER_LEVELS`, `experimental_equality_only_number_levels`) | Off: number fields filtered only for equality get facet levels, as in Meilisearch | [Indexing](Tests-Indexing) |
 | **Equality-only facets without per-document values** | Launch option `--experimental-equality-only-facet-values` (`MEILI_EXPERIMENTAL_EQUALITY_ONLY_FACET_VALUES`, `experimental_equality_only_facet_values`). Decided when an index is empty, then kept by the index | Off: every faceted field keeps its per-document values, as in Meilisearch | [Indexing](Tests-Indexing) |
+| **Documents compressed with a zstd dictionary** | Launch option `--experimental-documents-compression` (`MEILI_EXPERIMENTAL_DOCUMENTS_COMPRESSION`, `experimental_documents_compression`). Open in [#61](https://github.com/qdequele/LIRA/pull/61). The next batch that runs the indexer on an index compresses or decompresses its documents | Off: documents are stored as obkvs, as in Meilisearch | [Storage](Tests-Storage) |
 
 ## What LIRA changes
 

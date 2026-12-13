@@ -1,10 +1,10 @@
 # Launch options
 
-> Generated on 2026-12-13 from LIRA commit `bf5c0e79d` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-13 from LIRA commit `938e1b5ae merged with #60's bf5c0e79d` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
-69 options of the `meilisearch` binary, from `--help`. Each one can also be set by its environment variable or in the configuration file.
+70 options of the `meilisearch` binary, from `--help`. Each one can also be set by its environment variable or in the configuration file.
 
 | Option | Environment variable | Default | LIRA | Description |
 |---|---|---|---|---|
@@ -16,6 +16,7 @@
 | `--experimental-allowed-ip-networks` <EXPERIMENTAL_ALLOWED_IP_NETWORKS> | `MEILI_EXPERIMENTAL_ALLOWED_IP_NETWORKS` |  |  | Experimental control over IP policy. |
 | `--experimental-config-embedder-failure-modes` <EXPERIMENTAL_CONFIG_EMBEDDER_FAILURE_MODES> | `MEILI_EXPERIMENTAL_CONFIG_EMBEDDER_FAILURE_MODES` |  |  | Experimental embedder failure modes feature |
 | `--experimental-contains-filter` | `MEILI_EXPERIMENTAL_CONTAINS_FILTER` |  |  | Experimental contains filter feature. For more information, see: <https://github.com/orgs/meilisearch/discussions/763> |
+| `--experimental-documents-compression` | `MEILI_EXPERIMENTAL_DOCUMENTS_COMPRESSION` |  | **`LIRA only`** | Experimental: compresses the stored documents of each index with a zstd dictionary trained on its documents, once the index holds at least 1,000 documents. The next batch on an index brings its documents to the format the option asks for: it compresses them… |
 | `--experimental-drop-search-after` <EXPERIMENTAL_DROP_SEARCH_AFTER> | `MEILI_EXPERIMENTAL_DROP_SEARCH_AFTER` | `60` |  | Experimental drop search after. For more information, see: <https://github.com/orgs/meilisearch/discussions/783> |
 | `--experimental-embedding-cache-entries` <EXPERIMENTAL_EMBEDDING_CACHE_ENTRIES> | `MEILI_EXPERIMENTAL_EMBEDDING_CACHE_ENTRIES` | `0` |  | Enables experimental caching of search query embeddings. The value represents the maximal number of entries in the cache of each distinct embedder. |
 | `--experimental-enable-logs-route` | `MEILI_EXPERIMENTAL_ENABLE_LOGS_ROUTE` |  |  | Experimental logs route feature. For more information, see: <https://github.com/orgs/meilisearch/discussions/721> |

@@ -40,12 +40,13 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 32 | Size of the queue between the merge and the writer (`--experimental-merge-queue-size`) | 2026-12-13 | Speed | Laptop, same method, 4 GiB queue: batch 16.8 → 18.2 s, within noise; the merge never waited for the writer | Dropped, code removed (last commit `a63f1cdaa`) | [Indexing](Tests-Indexing) |
 | 33 | ZeroDB's leaf finger for the database writer (`--experimental-writer-leaf-finger`) | 2026-12-13 | Speed | Server, 2026-12-13, c8gd.8xlarge, 3 rounds, on top of the three options: import −9.3% on hackernews 1M (30.77 → 27.92 s) and −15.1% on TREC-COVID (10.85 → 9.21 s); with numeric cache keys too, −11.9% and −20.7%; ranges do not overlap; peak memory unchanged. Laptop: "waiting for database writes" 1.05 → 0.06 s. Same database entries off and on | Merged, [#58](https://github.com/qdequele/LIRA/pull/58) | [Indexing](Tests-Indexing) |
 | 34 | Fields filtered only for equality keep only what equality needs (`--experimental-equality-only-number-levels`, `--experimental-equality-only-facet-values`) | 2026-12-13 | Size, speed | Laptop under load, WANDS with 6 equality-only fields: index 643 → 310 MB (−52%) with the facet values option, "extracting facets" 0.67 → 0.32 s; number facet database 1.09 → 0.53 MB with the levels option; filters unchanged, same documents; facet counts identical, number order can differ; facet distribution +0.15 to 0.3 ms over many candidates and 3× faster over 1,261; search-time `distinct` up to +1.3 ms | Open, [#60](https://github.com/qdequele/LIRA/pull/60), off by default | [Indexing](Tests-Indexing) |
+| 35 | Documents compressed with a zstd dictionary (`--experimental-documents-compression`) | 2026-12-13 | Size, speed | Laptop under load (5.7 to 7.3), TREC-COVID, medians of 4 alternated runs: `documents` 363.9 → 129.1 MB (−65%), index file 1,702.9 → 1,457.4 MB (−14.4%); import 15.60 → 15.91 s, 10% update 3.20 → 3.21 s; search median +5% at 20 hits and +11% at 100 hits (2.26 → 2.51 ms); responses and exported documents byte-identical; switching an index on 1.94 s, off 1.36 s; a dump of a compressed index imports with the same documents | Open, [#61](https://github.com/qdequele/LIRA/pull/61), off by default | [Storage](Tests-Storage) |
 
 ## Where the tests ran
 
 | Machine | Used for |
 |---|---|
-| MacBook, Apple Silicon, 12 cores, macOS | Rows 1 to 3, 7 to 11, 15, 16, 20, 25 to 27, 30 to 32 and 34. For rows 8 to 10, 25 to 27, 30 to 32 and 34 the machine was not idle |
+| MacBook, Apple Silicon, 12 cores, macOS | Rows 1 to 3, 7 to 11, 15, 16, 20, 25 to 27, 30 to 32, 34 and 35. For rows 8 to 10, 25 to 27, 30 to 32, 34 and 35 the machine was not idle |
 | AWS c8gd.8xlarge (Graviton4, 32 cores, local NVMe) | Rows 24 to 29 |
 | AWS c7i.4xlarge, IRBench's reference profile | Rows 13 and 19 |
 | IRBench `local` profile (macOS, Docker) | Row 12 |
@@ -57,7 +58,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 
 ## Datasets
 
-- **TREC-COVID** (171,332 documents, 218 MB of NDJSON): rows 7 to 10 and 29 to 32, searched during the imports of row 28.
+- **TREC-COVID** (171,332 documents, 218 MB of NDJSON): rows 7 to 10, 29 to 32 and 35, searched during the imports of row 28.
 - **hackernews** (1,000,000 documents, ten files of 100,000): rows 24 to 26, 28 and 29.
 - **CQADupStack** (89,008 documents): row 9.
 - **IRBench scenarios** (product-search, community-qa, web-questions, covid-papers, covid-papers-abstracts) with bge-small-en-v1.5 vectors: rows 12, 13 and 19.
@@ -90,6 +91,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 - `--experimental-max-concurrent-index-batches` with indexes of different sizes, with more than four batches at a time, and its search answers on the server runs.
 - `--experimental-merge-queue-size` (dropped, row 32) on a server where the writer is the limit.
 - `--experimental-writer-leaf-finger` (row 33): document updates on a server, the finger without ordered writes, and its cost on the databases whose puts arrive in no order.
+- `--experimental-documents-compression` (row 35): memory, a server run, other datasets and larger documents, compression levels other than 3, the conversion of a large index, and retraining the dictionary.
 
 ## Adding a result
 
