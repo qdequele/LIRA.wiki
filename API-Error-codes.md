@@ -1,6 +1,6 @@
 # Error codes
 
-> Generated on 2026-12-13 from LIRA commit `c316e9b26` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-14 from LIRA commit `7427c8503` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
@@ -212,7 +212,7 @@
 | `invalid_settings_synonyms` |  | The value of the synonyms is invalid. It should either be an object or set to `null`. |
 | `invalid_settings_typo_tolerance` |  | This error occurs if: |
 | `invalid_settings_word_attribute_index` | **`LIRA only`** | The `wordAttributeIndex` index setting value is invalid. It should be `always` or `whenNeeded`. |
-| `invalid_settings_word_position` |  | This error occurs if: |
+| `invalid_settings_word_position` | **`LIRA changed`** | This error occurs if: |
 | `invalid_similar_attributes_to_retrieve` |  | `attributesToRetrieve` is invalid. It should be an array of strings, a string, or set to null. |
 | `invalid_similar_embedder` |  | `embedder` is invalid. It should be a string corresponding to the name of a configured embedder. |
 | `invalid_similar_filter` |  | `filter` is invalid or contains a filter expression with a missing or invalid operator. Filter expressions must be a string, array of strings, or array of array of strings for the POST endpoint. It must be a string for the GET endpoint. |

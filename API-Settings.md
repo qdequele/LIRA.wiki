@@ -1,6 +1,6 @@
 # Index settings
 
-> Generated on 2026-12-13 from LIRA commit `c316e9b26` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-14 from LIRA commit `7427c8503` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
@@ -74,6 +74,7 @@ Word position: how position of words in fields are handled.
 | Field | Type | Default | LIRA | Description |
 |---|---|---|---|---|
 | `enabled` | boolean \| null | `true` |  | When true, the position of words in documents fields is taken into account. |
+| `index` | `always` \| `whenNeeded` \| null | `"always"` | **`LIRA only`** | When the index stores the positions of the words: `always`, or `whenNeeded` (only when the `attribute`, `wordPosition` or `exactness` ranking rule reads them). Shown only when it is `whenNeeded`. |
 
 #### FacetingSettings
 

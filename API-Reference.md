@@ -41,6 +41,7 @@ No route or field of Meilisearch v1.60.0 is missing from LIRA. One launch option
 | **Documents compressed with a zstd dictionary** | Launch option `--experimental-documents-compression` (`MEILI_EXPERIMENTAL_DOCUMENTS_COMPRESSION`, `experimental_documents_compression`). Merged in [#61](https://github.com/qdequele/LIRA/pull/61). The next batch that runs the indexer on an index compresses or decompresses its documents | Off: documents are stored as obkvs, as in Meilisearch | [Storage](Tests-Storage) |
 | **`none` proximity precision** | Value `none` of the `proximityPrecision` setting. Merged in [#62](https://github.com/qdequele/LIRA/pull/62). No word pair or position database; the `proximity` rule is skipped, phrases of two words or more are refused (`invalid_search_q`), split words are not derived | `byWord`, as in Meilisearch | [Indexing](Tests-Indexing) |
 | **Words by attribute only when needed** | Setting `wordAttributeIndex` (`always`, `whenNeeded`), and `/indexes/{index_uid}/settings/word-attribute-index`. Merged in [#62](https://github.com/qdequele/LIRA/pull/62). With `whenNeeded`, `word_fid_docids` and `word_prefix_fid_docids` are built only for the `attribute`, `attributeRank` and `exactness` rules, `byAttribute` and `stemming.disableOnAttributes`; `attributesToSearchOn` is otherwise refused (`invalid_search_attributes_to_search_on`) unless it lists all the searchable attributes. Error code `invalid_settings_word_attribute_index` | `always`, as in Meilisearch; shown by `GET /settings` only when `whenNeeded` | [Indexing](Tests-Indexing) |
+| **Word positions only when needed** | Field `index` of the `wordPosition` setting (`always`, `whenNeeded`), through `/indexes/{index_uid}/settings` and `PATCH /indexes/{index_uid}/settings/word-position`. Open in [#63](https://github.com/qdequele/LIRA/pull/63). With `whenNeeded`, `word_position_docids` and `word_prefix_position_docids` are built only for the `attribute`, `wordPosition` and `exactness` rules; searches are unchanged. Error code `invalid_settings_word_position`, as for `enabled` | `always`, as in Meilisearch; shown by `GET /settings` only when `whenNeeded` | [Indexing](Tests-Indexing) |
 
 ## What LIRA changes
 
@@ -84,6 +85,8 @@ Every difference the script found between the two OpenAPI files:
 | Default | `matchingStrategy` in `SearchQueryWithIndex` | `"frequency"`, where Meilisearch has `"last"` |  |
 | Object | `StemmingSettings` | Stemming: query words also match the indexed words sharing their stem. |  |
 | Object | `WordAttributeIndexView` |  |  |
+| Object | `WordPositionIndexView` |  |  |
+| Field | `index` in `WordPositionSettings` |  |  |
 | Error code | `invalid_settings_experimental_stemming_max_variants` | The `experimentalStemmingMaxVariants` index setting value is invalid. It should be an integer between 1 and 100 or set to `null`. | [API-Error-codes](API-Error-codes) |
 | Error code | `invalid_settings_experimental_stemming_rank_as_exact` | The `experimentalStemmingRankAsExact` index setting value is invalid. It should be a boolean or set to `null`. | [API-Error-codes](API-Error-codes) |
 | Error code | `invalid_settings_stemming` | The `stemming` index setting value is invalid. It should be a boolean or set to `null`. | [API-Error-codes](API-Error-codes) |
