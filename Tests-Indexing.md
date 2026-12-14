@@ -14,6 +14,7 @@
 | Word caches keyed on word numbers | 2026-12-13 | Laptop, local and indicative (6 threads, TREC-COVID): "extracting words" 14 to 18% shorter and the batch 8 to 9% shorter than the old path; 6% and 5% shorter than `--experimental-word-pair-ids` alone; peak footprint +23 to +86 MB. Not measured on a server yet | Merged, [#57](https://github.com/qdequele/LIRA/pull/57), off by default |
 | Fields filtered only for equality keep only what equality needs | 2026-12-13 | WANDS, 6 equality-only fields, laptop under load: index 643 → 310 MB (−52%) with `--experimental-equality-only-facet-values`, "extracting facets" 0.67 → 0.32 s; number facet database 1.09 → 0.53 MB with `--experimental-equality-only-number-levels`; filters unchanged and identical; facet distribution +0.15 to 0.3 ms over many candidates, 3× faster over few; search-time `distinct` up to +1.3 ms | Merged, [#60](https://github.com/qdequele/LIRA/pull/60), off by default |
 | An index without proximity or words by attribute (`proximityPrecision: none`, `wordAttributeIndex: whenNeeded`) | 2026-12-13 | TREC-COVID, laptop under load, minimal settings ranked by the words: indexing 3.58 → 2.81 s (−22%), everything but the documents 124.2 → 61.9 MB (−50%), index file 481.7 → 430.8 MB; search mean 0.79 → 0.34 ms; same results except split words, nDCG@10 0.1895 → 0.1910 | Merged, [#62](https://github.com/qdequele/LIRA/pull/62), opt-in |
+| Word positions only for the rules that read them (`wordPosition.index: whenNeeded`) | 2026-12-14 | TREC-COVID, laptop under load, ranking rules without `attribute`, `wordPosition` and `exactness`: index file 1,560.7 → 1,365.5 MB (−12.5%), the two position databases (198 MB) gone; same results (200 of 200 responses); indexing time within the noise. Adding a rule back builds them in 5.5 to 8.0 s | Merged, [#63](https://github.com/qdequele/LIRA/pull/63), opt-in |
 
 ## 1. One tokenization for the word and proximity databases
 
@@ -812,7 +813,7 @@ Measured on 2026-12-13 on a MacBook (Apple silicon, 12 cores), local and indicat
 
 ## 16. Word positions only for the rules that read them: `wordPosition.index: whenNeeded`
 
-Open in [#63](https://github.com/qdequele/LIRA/pull/63). An index setting, opt-in: the default stays `always`. The entry of `CHANGES.md`:
+Merged on 2026-12-14 in [#63](https://github.com/qdequele/LIRA/pull/63). An index setting, opt-in: the default stays `always`. The entry of `CHANGES.md`:
 
 > **`wordPosition.index: whenNeeded`: word positions only for the rules that read them** (`CHANGES.md`, section 23)
 
