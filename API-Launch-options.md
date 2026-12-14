@@ -1,10 +1,10 @@
 # Launch options
 
-> Generated on 2026-12-14 from LIRA commit `aaee599c3` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
+> Generated on 2026-12-14 from LIRA commit `848c583e8` by `tools/api_reference.py`, and compared with Meilisearch at the fork point, `94a613c79 (Meilisearch v1.60.0)`. Do not edit by hand: run the script again.
 >
 > **`LIRA only`** marks what Meilisearch does not have. **`LIRA changed`** marks what both have with a different default.
 
-70 options of the `meilisearch` binary, from `--help`. Each one can also be set by its environment variable or in the configuration file.
+71 options of the `meilisearch` binary, from `--help`. Each one can also be set by its environment variable or in the configuration file.
 
 | Option | Environment variable | Default | LIRA | Description |
 |---|---|---|---|---|
@@ -31,6 +31,7 @@
 | `--experimental-max-number-of-batched-tasks` <EXPERIMENTAL_MAX_NUMBER_OF_BATCHED_TASKS> | `MEILI_EXPERIMENTAL_MAX_NUMBER_OF_BATCHED_TASKS` | `18446744073709551615` |  | Experimentally reduces the maximum number of tasks that will be processed at once, see: <https://github.com/orgs/meilisearch/discussions/713> |
 | `--experimental-nb-searches-per-core` <EXPERIMENTAL_NB_SEARCHES_PER_CORE> | `MEILI_EXPERIMENTAL_NB_SEARCHES_PER_CORE` | `4` |  | Experimental number of searches per core. For more information, see: <https://github.com/orgs/meilisearch/discussions/784> |
 | `--experimental-numeric-cache-keys` | `MEILI_EXPERIMENTAL_NUMERIC_CACHE_KEYS` |  | **`LIRA only`** | Experimental numeric cache keys. During a document import, each indexing thread gives each distinct word a number, and the caches of the word databases and of the word pair proximities are keyed on these numbers instead of on the bytes of the words. The… |
+| `--experimental-ordered-document-writes` | `MEILI_EXPERIMENTAL_ORDERED_DOCUMENT_WRITES` |  | **`LIRA only`** | Experimental: sends the documents of a batch to the database in document id order, and appends the new documents at the end of the documents database, which leaves its pages full. Off by default, to compare it with the previous writes on the same binary |
 | `--experimental-ordered-index-writes` | `MEILI_EXPERIMENTAL_ORDERED_INDEX_WRITES` |  | **`LIRA only`** | Experimental: sends the word and facet postings to the database in ascending key order. Off by default, to compare it with the previous merge on the same binary |
 | `--experimental-parallel-cache-freeze` | `MEILI_EXPERIMENTAL_PARALLEL_CACHE_FREEZE` |  | **`LIRA only`** | Experimental parallel cache freeze. Before a merge, the entries that the indexing threads spilled to disk are sorted and written on all the indexing threads, instead of on one. It shortens document imports that use many indexing threads |
 | `--experimental-personalization-api-key` <EXPERIMENTAL_PERSONALIZATION_API_KEY> | `MEILI_EXPERIMENTAL_PERSONALIZATION_API_KEY` |  |  | Experimental personalization API key feature. |
