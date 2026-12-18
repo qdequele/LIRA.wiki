@@ -15,6 +15,7 @@
 | Fields filtered only for equality keep only what equality needs | 2026-12-13 | WANDS, 6 equality-only fields, laptop under load: index 643 → 310 MB (−52%) with `--experimental-equality-only-facet-values`, "extracting facets" 0.67 → 0.32 s; number facet database 1.09 → 0.53 MB with `--experimental-equality-only-number-levels`; filters unchanged and identical; facet distribution +0.15 to 0.3 ms over many candidates, 3× faster over few; search-time `distinct` up to +1.3 ms | Merged, [#60](https://github.com/qdequele/LIRA/pull/60), off by default |
 | An index without proximity or words by attribute (`proximityPrecision: none`, `wordAttributeIndex: whenNeeded`) | 2026-12-13 | TREC-COVID, laptop under load, minimal settings ranked by the words: indexing 3.58 → 2.81 s (−22%), everything but the documents 124.2 → 61.9 MB (−50%), index file 481.7 → 430.8 MB; search mean 0.79 → 0.34 ms; same results except split words, nDCG@10 0.1895 → 0.1910 | Merged, [#62](https://github.com/qdequele/LIRA/pull/62), opt-in |
 | Word positions only for the rules that read them (`wordPosition.index: whenNeeded`) | 2026-12-14 | TREC-COVID, laptop under load, ranking rules without `attribute`, `wordPosition` and `exactness`: index file 1,560.7 → 1,365.5 MB (−12.5%), the two position databases (198 MB) gone; same results (200 of 200 responses); indexing time within the noise. Adding a rule back builds them in 5.5 to 8.0 s | Merged, [#63](https://github.com/qdequele/LIRA/pull/63), opt-in |
+| Reuse unchanged dictionaries during document updates | 2026-12-18 | At 400k background rows, existing-word title edits became searchable in 85.4 → 25.4 ms and metadata in 82.3 → 20.8 ms. With five writes/s, search p95 was 0.94 → 1.59 ms at 800 reads/s and 0.80 → 0.76 ms at 3,200 reads/s | Local branch, unmerged |
 
 ## 1. One tokenization for the word and proximity databases
 
@@ -857,3 +858,78 @@ Measured on 2026-12-14 on a MacBook (Apple silicon, 12 cores), local and indicat
 - The gain is only for indexes whose ranking rules contain none of `attribute`, `wordPosition` and `exactness`. Meilisearch's default rules contain two of them.
 - Adding one of these rules back to an index of this kind rebuilds the positions from the documents: a few seconds on TREC-COVID, where `always` costs nothing.
 - Indexing time and search latency were not measured on an idle machine. One dataset, one machine. Updates, deletions and dumps of these indexes are covered by tests, not measured.
+
+## 17. Reuse unchanged dictionaries during document updates
+
+> **Reuse unchanged dictionaries during document updates** (`CHANGES.md`, section 26)
+
+Measured on 2026-12-18, local development branch based on `cd392a58c`. Unmerged.
+
+**What**
+
+- Document batches reuse word, stem and prefix dictionaries if no word enters or leaves the vocabulary. The indexer still updates prefix postings when a word moves between documents, exact attributes, fields or positions.
+- Both facet merge paths pass along the string values gaining their first or losing their last document. A count change still updates bitmaps and facet levels. Up to 1,000 key changes go directly to the facet search builder. Above that bound, the indexer compares old and new values only in affected fields.
+- Changing the spellings under one normalized key updates its list of spellings without rebuilding the field's dictionary. Removing the last spelling deletes the key. Settings changes keep full post-processing. The storage format and API are unchanged.
+
+**Why**
+
+Replacing one document used to rebuild the word finite-state transducer (FST) and compare every searchable facet value. For the large existing-word title edit below, the baseline batch traces attributed 49.25 ms to the word FST and 10.72 ms to facet search. Both steps disappeared for this edit. When a single value in the small facet changed beside the large one, facet search took 10.91 → 0.35 ms. A spelling-only change in the large facet took 50.04 → 0.19 ms in that step.
+
+The old facet builder checked for an empty set after encoding it. The JSON representation `[]` is two bytes long, so the dictionary retained obsolete keys. A regression test follows `cafe` and `café` through removal and re-addition, checking the FST and the stored spellings.
+
+**Result**
+
+We compared locked release builds of `cd392a58c` and the local branch with both changes, using Rust 1.100.1. The client and server shared a 12-core Apple Silicon Mac with 32 GiB of RAM and macOS 27.3. We used four indexing threads and alternated build order across four pairs. Each fresh process created two indexes, each with 400,000 background documents and four controls. One-minute host load samples ranged from 3.44 to 5.21. Only `title` was searchable. `tag` and `group` were filterable. The large case used 400,000 distinct background titles and tags. The control used 64 of each. Each scenario had one warm-up and 12 measured one-document replacements per process. Cases were shuffled with a fixed seed.
+
+Each time is the median of four per-process medians in milliseconds. Both timers start before the HTTP write. The client polled search with 2 ms pauses until the exact new document, including its revision, appeared. It then polled the task until success. Both measurements include polling delay.
+
+| Change | First correct hit, main → branch | Observed task success, main → branch |
+|---|---:|---:|
+| Existing-word title, 64-value control | 25.5 → 23.7 | 41.0 → 38.9 |
+| Existing-word title, large case | 85.4 → 25.4 | 101.1 → 41.3 |
+| Metadata only | 82.3 → 20.8 | 98.2 → 35.7 |
+| Move between two existing tags | 83.7 → 22.1 | 99.4 → 37.8 |
+| Replace a distinct value in the small facet | 82.6 → 21.9 | 97.9 → 37.7 |
+| Change only the spelling of a tag | 123.4 → 21.9 | 138.7 → 37.7 |
+| Replace a distinct value in the large facet | 124.3 → 69.9 | 140.2 → 84.2 |
+| Introduce a new word | 85.6 → 84.9 | 100.8 → 99.9 |
+
+Time to the first correct hit fell 70.0–70.7% in all four pairs for existing-word title edits in the large case. The large import took 1,505 → 1,495 ms and the control import 657 → 661 ms. Initial import times changed by less than 1% in both comparisons. Replacing a word with a new one still required a dictionary rebuild.
+
+**Larger batches.** Six alternating pairs used identical request bytes for a 400,000-document import, two replacements of every tenth document and a deletion of those same 40,000 documents. First the revisions changed, then the titles rotated among those documents. The client timed each write through observed task success and then ran 128 searches. Hits, scores, estimated totals and requested facet counts matched for every stage.
+
+| Batch | Task success, ms, main → branch | Search p95 after success, ms |
+|---|---:|---:|
+| Initial import | 1,549.7 → 1,532.7 | 0.320 → 0.309 |
+| Update metadata | 178.4 → 113.3 | 0.260 → 0.246 |
+| Exchange titles | 274.8 → 217.3 | 0.267 → 0.265 |
+| Delete documents | 491.9 → 490.9 | 0.275 → 0.261 |
+
+A separate four-pair comparison isolated the facet change. Both builds reused the word dictionary and used the corrected queue with random handoffs. Passing individual keys to the builder and skipping spelling-only FST rebuilds, compared with scanning each affected field, brought first-hit time from 74.7 to 21.8 ms for a spelling change and from 76.1 to 69.0 ms for a distinct-value change in the large facet. Each process measured eight edits of each kind.
+
+**Movies.** Four alternating pairs used the movies asset and the eight queries from `workloads/search/movies.json` and `workloads/search/filterable-movies.json`. The 31,968 rows contain 31,944 distinct IDs. Each process measured 12 edits of each kind. First correct hits took 34.4 → 22.8 ms for a title change, 31.5 → 19.0 ms for a revision and 31.6 → 18.9 ms for a genre change. Search p95 was 0.84 → 0.82 ms before the edits and 1.08 → 1.32 ms immediately after successful tasks, with 288 queries in each group. All returned hits and estimated totals matched.
+
+**Reading during updates.** Four alternating pairs at each rate used four readers and a writer on one index with 400,000 distinct background titles and two controls. For four seconds, the writer replaced five titles per second using existing words. Readers cycled through 64 exact and prefix queries with a numeric filter and facets. The filter excluded both control documents. Each process checked 3,200 or 12,800 responses against warmed results and separately polled for all 20 updated revisions. The last two columns include delays in starting each scheduled request.
+
+| Reads/s | Hit p50, main → branch | Task p50 | Search p50 | Search p95 | Search p99 | Scheduled p95 | Scheduled p99 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 800 | 92.0 → 30.6 | 107.3 → 46.4 | 0.47 → 0.75 | 0.94 → 1.59 | 1.14 → 1.83 | 2.68 → 2.96 | 3.05 → 3.50 |
+| 3,200 | 87.0 → 24.8 | 102.0 → 40.0 | 0.39 → 0.37 | 0.80 → 0.76 | 0.93 → 0.90 | 1.05 → 1.04 | 1.27 → 1.74 |
+
+At 800 reads/s, search p95 rose in all four pairs, with a 0.65 ms difference between the two medians. At 3,200 reads/s the client call itself was slightly faster at p95. Scheduled p99 varied more. It rose from 1.27 to 1.74 ms at 3,200 reads/s, including two branch runs above 2 ms.
+
+A separate four-pair diagnostic at 800 reads/s used `showPerformanceDetails` for 1,600 queries per phase. During existing-word edits, p95 time in the queue fell from 17.3 to 2.7 microseconds while the server's `process` step rose from 0.76 to 1.26 ms. With no writes before that phase, the same step took 1.40 → 1.39 ms. With edits that introduced words it took 0.74 → 0.77 ms.
+
+To check the effect of polling, another four alternating pairs at 800 reads/s deferred all visibility and task checks until each four-second phase ended. Search p95 was 1.73 → 1.76 ms before writes, 0.95 → 1.62 ms during existing-word edits, 1.77 → 1.83 ms after them and 0.94 → 0.96 ms during new-word edits. Both builds were faster during edits than during the read-only phases. The gap for existing-word edits persisted without polling. Its cause is unresolved.
+
+**Correctness.** A separate differential test compared 1,816 search and facet outputs at 94 states against `main`, using default and ordered writes and switching binaries across two restarts. It covered empty indexes, additions, replacements, partial updates, deletions, stemming, localization, spelling collisions, both sides of the facet scan and stored-prefix thresholds and toggling prefix and facet search. All sampled outputs matched. The prefix regression compares all four derived posting tables with recomputation from their sources. A second test compares the facet dictionaries and spelling sets byte for byte with a rebuild after a 600-document change and a single replacement, using both write orders.
+
+```sh
+python3 workloads/benchmark_incremental.py ./main ./candidate --mode updates --pairs 4 --rows 400000 --rounds 12
+python3 workloads/benchmark_incremental.py ./main ./candidate --mode mixed --pairs 4 --read-rate 800
+python3 workloads/benchmark_incremental.py ./main ./candidate --mode mixed --pairs 4 --read-rate 3200
+```
+
+**Limits**
+
+New words still require a dictionary rebuild. A change to the set of normalized facet keys still rebuilds the affected field's FST. Old empty entries are not removed retroactively. A merge bucket can copy up to 1,000 changed facet keys before switching to a list of fields. Removing a document from a stored prefix can still require scanning all words with that prefix. The measurements use one Mac. Gains depend on cardinality and on how often batches change the vocabulary and facet keys.

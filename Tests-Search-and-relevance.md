@@ -7,6 +7,7 @@
 | Query-time stemming | 2026-12-05 | nDCG@10 up by 0.0002 to 0.0109; p50 latency up by as much as 37% |
 | Search quick wins | 2026-12-05 | Mean latency of a keyword query 3.23 → 1.93 ms on TREC-COVID |
 | Search requests on several threads | 2026-12-09 | p90 down 45–60% for facets, multi-search and federated search below saturation; highest rate served unchanged |
+| Search concurrency and permit handoffs | 2026-12-18 | With 24 clients, single-search p95 was 4.72 → 4.73 ms at 48 slots. For 16-query multi-search it was 15.24 → 7.18 ms at 24 clients and 12 slots, but 30.14 → 46.35 ms at 72 clients and 48 slots. A separate 72-client test at 12 slots measured 21.19 ms on the branch |
 
 Vector search is on [Tests: vector search](Tests-Vector-search). `byPosition`, which trades search time for indexing time, is on [Tests: indexing](Tests-Indexing).
 
@@ -214,3 +215,67 @@ Option 0 ran only on the coarse ladder, whose next step after these values was a
 - With `searchCutoffMs`, a hybrid search can differ with the pool on: the embedder is called before the keyword search, where without a pool it is called after it, possibly past the deadline.
 - An embedder call that is no longer needed keeps its place in the budget until it ends, retries included. A slow provider can hold every thread of the pool: requests then run as without a pool, and do not wait.
 - The pool lowers latency only while the instance has idle cores. It does not raise the highest rate an instance serves, and near saturation it gives no gain. Speculative embedder calls add up to about a third more calls to the provider.
+
+## 6. Search concurrency and permit handoffs
+
+> **Search concurrency and permit handoffs** (`CHANGES.md`, section 25)
+
+Measured on 2026-12-18, local development branch based on `cd392a58c`. Unmerged.
+
+**What**
+
+A search takes a free slot immediately. Only requests that wait for a slot allocate a channel. A short lock protects the slot count and the queue. A freed slot goes to the oldest remaining waiter. Sending permits and waiting for them happen outside the lock. Dropping a permit releases one slot or transfers it to a waiter. Explicit release and cancellation now use this same path. A cancelled waiter leaves the queue, and a failed handoff returns its slot for another attempt.
+
+The running and waiting counts feed the metrics and the adaptive indexer's load tracker. At capacity a new arrival still displaces a random waiter. A queue of size zero rejects excess requests immediately. The configured limits and the check for expired requests when a slot is granted are unchanged.
+
+**Why**
+
+With two slots and no waiting room, releasing one permit explicitly on `main` admitted two replacements while the other permit was still live. The explicit method and destructor both sent a completion. Separately, a handoff decremented the running count and direct admission skipped the gauge update. The regression tests check live permits as well as counters. With 32 callers and a barrier in groups of four, the fixed queue peaked at four live permits for a limit of four. All ten queue tests passed in 100 consecutive runs, including cancellation before and after a handoff, overload, expiry and dropping the last permit outside the runtime.
+
+**Result**
+
+Results come from paired local runs of locked release builds with Rust 1.100.1. Both changes were present in the branch binary. Client and server shared a 12-core Apple Silicon Mac with 32 GiB of RAM and macOS 27.3. Each pair used fresh processes and databases. The first pair started with `main`, and each following pair reversed the order. Both servers had four indexing threads. Times in the tables are milliseconds, measured at the HTTP client, including JSON decoding. Each cell gives the median of the individual runs' results. A single-search client sent 384 timed requests in the 1- and 24-client tests and 192 in the 72-client test. A multi-search client sent 96 timed requests. One-minute host load samples at process start and when reporting each row ranged from 2.03 to 6.29 for the following table.
+
+`workloads/benchmark_incremental.py` indexed 80,000 titles of 32 words drawn from 512 terms. Each client waited for a response before sending its next request. The 48 warmed queries included phrases, prefixes and multi-word searches. Single searches requested ten hits with scores and every third query requested facets. A multi-search used one slot for 16 queries and returned one hit with a score per query. Ranked hits, scores, estimated totals and requested facet counts matched across binaries.
+
+| Request and clients | Slots | Pairs | p50, main → branch | p95 | p99 | Requests/s |
+|---|---:|---:|---:|---:|---:|---:|
+| Search, 1 | 48 | 6 | 0.383 → 0.374 | 0.664 → 0.651 | 0.750 → 0.745 | 2,506 → 2,565 |
+| Search, 24 | 48 | 6 | 1.939 → 1.897 | 4.715 → 4.726 | 6.358 → 6.440 | 10,616 → 10,738 |
+| Search, 72 | 48 | 4 | 5.423 → 5.314 | 15.681 → 15.557 | 21.682 → 21.393 | 10,705 → 10,895 |
+| Search, 24 | 12 | 6 | 1.938 → 1.892 | 4.767 → 4.736 | 6.453 → 6.449 | 10,572 → 10,758 |
+| 16-query multi-search, 24 | 12 | 6 | 4.74 → 6.19 | 15.24 → 7.18 | 28.62 → 8.08 | 3,637 → 3,811 |
+| 16-query multi-search, 72 | 48 | 4 | 18.19 → 14.20 | 30.14 → 46.35 | 39.22 → 62.89 | 3,653 → 3,735 |
+
+At the default 48 slots, single-search p95 was within 2% of the baseline median at 1, 24 and 72 clients. For multi-search with 24 clients and 12 slots, p95 fell in all six pairs and p50 rose in all six. With 72 clients and 48 slots, the direction reversed. The median fell in all four pairs, but p95 rose by 49–64%. The original limiter sometimes exceeded its configured concurrency, so equal limits can produce different actual concurrency.
+
+To isolate the handoff policy, we paired two builds with the same corrected slot count and indexer. Serving waiters in arrival order reduced multi-search p95 relative to random handoffs in all ten pairs. At 24 clients and 12 slots, p95 fell from 11.78 to 7.63 ms while p50 rose from 5.48 to 6.28 ms. At 72 clients and 48 slots, p95 fell from 50.78 to 47.59 ms. Median throughput changed by less than 1% in both comparisons. We kept oldest-first handoff to reduce long waits.
+
+**Changing the concurrency limit.** Two additional experiments used the branch and 72 clients, with either one or 16 queries per request. Each of six rounds used all six values of `--experimental-nb-searches-per-core` in a balanced order. Each setting occupied every position once. After warm-up, each process measured 192 single requests or 96 multi-search requests per client. Times are in milliseconds.
+
+| Per core | Slots | Single p95 | Single p99 | Single req/s | Multi p95 | Multi p99 | Multi req/s |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 12 | 16.01 | 22.21 | 10,609 | 21.19 | 23.76 | 3,666 |
+| 2 | 24 | 15.93 | 22.26 | 10,574 | 29.88 | 38.65 | 3,667 |
+| 3 | 36 | 15.92 | 22.02 | 10,509 | 39.64 | 54.83 | 3,643 |
+| 4 | 48 | 15.96 | 22.26 | 10,529 | 47.01 | 65.96 | 3,605 |
+| 5 | 60 | 15.98 | 21.99 | 10,583 | 55.21 | 77.65 | 3,594 |
+| 6 | 72 | 15.93 | 22.27 | 10,546 | 57.43 | 89.28 | 3,563 |
+
+One search per core reduced multi-search p95 by 55% relative to the default four, with similar throughput. At one per core the six p95s ranged from 20.86 to 23.77 ms. At four they ranged from 44.86 to 48.28 ms. Single-search p95 stayed between 15.92 and 16.01 ms across the six settings. One-minute host load samples ranged from 4.27 to 6.33 for single search and 4.41 to 15.84 for multi-search. The default remains four. Workloads with remote calls or different hardware may favor another limit.
+
+In a separate 24-client multi-search run with 12 slots, we sampled the metrics endpoint with 4 ms pauses. The branch reported a peak of 12 running and 12 waiting. It reported a nonempty queue in 141 of 143 samples, compared with 1 of 137 on `main`. These are sampled gauges. The unit test counts live permits independently.
+
+In five synchronized bursts of 48 clients sending 64-query requests, the branch returned HTTP 503 with `too_many_search_requests` for 180 of 240 requests with no waiting room and 160 of 240 with room for four. The branch's sampled running count peaked at 12 in both cases. The original build returned the same number of overload errors but its running gauge stayed at zero throughout the no-wait test. Every success matched the warmed results, the next request succeeded and both gauges returned to zero.
+
+```sh
+python3 workloads/benchmark_incremental.py ./main ./candidate --mode search --pairs 6 --cycles 8 --per-core 4
+python3 workloads/benchmark_incremental.py ./main ./candidate --mode search --pairs 6 --cycles 8 --per-core 1
+python3 workloads/benchmark_incremental.py ./main ./candidate --mode search --pairs 4 --cycles 4 --per-core 4 --clients 72
+python3 workloads/benchmark_incremental.py ./main ./candidate --mode search --pairs 6 --cycles 2 --per-core 1 --multi 16
+python3 workloads/benchmark_incremental.py ./main ./candidate --mode search --pairs 4 --cycles 2 --per-core 4 --multi 16 --clients 72
+```
+
+**Limits**
+
+The 12-slot case deliberately lowers the default of four searches per core to one. The multi-search tests exercise queueing under load. They do not predict ordinary single-search latency. A normal handoff takes constant time. Removing a cancelled request or evicting one from a full queue can take time proportional to the queue length. This experiment covers local HTTP requests. It does not measure fairness between tenants, remote calls or vector search. The indexing entry covers reads during writes.

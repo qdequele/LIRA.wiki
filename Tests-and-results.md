@@ -1,6 +1,6 @@
 # Tests and results
 
-Every test and measurement recorded for LIRA, with where its result is. State of 2026-12-14, LIRA `main` at `c316e9b26`.
+Every test and measurement recorded for LIRA, with where its result is. Rows 1 to 38 reflect the state on 2026-12-14 at `c316e9b26`. Rows 39 and 40 were measured on 2026-12-18 using a local branch based on LIRA `main` commit `cd392a58c`.
 
 The rule of `CHANGES.md` applies here too: a result is on these pages only when it was measured, with its date and its method. What is not measured is listed at the end.
 
@@ -44,11 +44,14 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 36 | An index without proximity or words by attribute (`proximityPrecision: none`, `wordAttributeIndex: whenNeeded`) | 2026-12-13 | Size, speed, relevance | Laptop under load (3.6 to 6.6), TREC-COVID, minimal settings with `rankingRules: ["words"]`, medians of 3 alternated runs: indexing 3.58 → 2.81 s (−22%), everything but `documents` 124.2 → 61.9 MB (−50%), index file 481.7 → 430.8 MB (−10.6%); search mean 0.79 → 0.34 ms. Of 200 responses, 84 identical, 60 differ only inside ties, 56 only by split words (`byAttribute` approximates them per attribute); nDCG@10 0.1895 → 0.1910. With the default rules: same size, nDCG@10 0.2021 → 0.1962 without proximity. Settings changes build `word-field-id-docids` in 3.74 s with the same entries, clear it in 0.02 s | Merged, [#62](https://github.com/qdequele/LIRA/pull/62), opt-in | [Indexing](Tests-Indexing) |
 | 37 | Word positions only for the rules that read them (`wordPosition.index: whenNeeded`) | 2026-12-14 | Size, speed | Laptop under load (10 to 32), TREC-COVID, `rankingRules: ["words", "typo", "proximity", "sort"]`, medians of 5 alternated runs: index file 1,560.7 → 1,365.5 MB (−12.5%), everything but `documents` 1,202.2 → 1,003.9 MB, `word-position-docids` (114 MB) and `word-prefix-position-docids` (84 MB) gone; indexing 17.40 → 16.11 s, within the noise of the run; 200 of 200 responses identical, nDCG@10 unchanged. Default rules: same databases. Adding the rules back builds them in 5.5 to 8.0 s with the same entries, removing them clears them in 0.03 s. Fixes `word-prefix-position-docids` left empty when `wordPosition.enabled` is set back to `true` | Merged, [#63](https://github.com/qdequele/LIRA/pull/63), opt-in | [Indexing](Tests-Indexing) |
 | 38 | Documents written in id order and appended (`--experimental-ordered-document-writes`) | 2026-12-14 | Size, speed | Laptop under load, TREC-COVID, 6 alternated rounds (times from the 3 at load 6 to 8), medians: `documents` 354.4 → 283.2 MB (−20%), the same in every run; with `--experimental-documents-compression` 123.7 → 88.1 MB (−29%); index file 1,694.8 → 1,623.4 MB (−4.2%), 1,451.3 → 1,414.6 MB with compression; import 15.09 → 14.94 s and 10% update 3.02 → 3.02 s, within noise; peak footprint 3,362 → 3,225 MB; exported documents byte-identical in 24 runs; two payloads in one batch give the same 283.2 MB | Open, [#65](https://github.com/qdequele/LIRA/pull/65), off by default | [Storage](Tests-Storage) |
+| 39 | Search concurrency and permit handoffs | 2026-12-18 | Correctness, latency | With 24 clients, single-search p95 was 4.72 → 4.73 ms at 48 slots. For 16-query multi-search it was 15.24 → 7.18 ms at 24 clients and 12 slots, but 30.14 → 46.35 ms at 72 clients and 48 slots. A separate 72-client test at 12 slots measured 21.19 ms on the branch | Local branch, unmerged | [Search](Tests-Search-and-relevance) |
+| 40 | Reuse unchanged dictionaries during document updates | 2026-12-18 | Correctness, speed | At 400k background rows, existing-word title edits became searchable in 85.4 → 25.4 ms and metadata in 82.3 → 20.8 ms. With five writes/s, search p95 was 0.94 → 1.59 ms at 800 reads/s and 0.80 → 0.76 ms at 3,200 reads/s | Local branch, unmerged | [Indexing](Tests-Indexing) |
 
 ## Where the tests ran
 
 | Machine | Used for |
 |---|---|
+| 12-core Apple Silicon Mac, 32 GiB RAM, macOS 27.3 | Rows 39 and 40. Same host for client and server, four indexing threads |
 | MacBook, Apple Silicon, 12 cores, macOS | Rows 1 to 3, 7 to 11, 15, 16, 20, 25 to 27, 30 to 32 and 34 to 36. For rows 8 to 10, 25 to 27, 30 to 32 and 34 to 36 the machine was not idle |
 | AWS c8gd.8xlarge (Graviton4, 32 cores, local NVMe) | Rows 24 to 29 |
 | AWS c7i.4xlarge, IRBench's reference profile | Rows 13 and 19 |
@@ -61,6 +64,8 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 
 ## Datasets
 
+- **Deterministic synthetic documents** for rows 39 and 40. Search used 80,000 titles of 32 words each. Point updates used 400,000 background titles and tags plus control documents.
+- **Movies** in row 40. The file referenced by `workloads/movies.json` has 31,968 rows and 31,944 distinct IDs. Eight queries come from `workloads/search/movies.json` and `workloads/search/filterable-movies.json`.
 - **TREC-COVID** (171,332 documents, 218 MB of NDJSON): rows 7 to 10, 29 to 32 and 35, searched during the imports of row 28.
 - **hackernews** (1,000,000 documents, ten files of 100,000): rows 24 to 26, 28 and 29.
 - **CQADupStack** (89,008 documents): row 9.
