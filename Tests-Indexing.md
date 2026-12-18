@@ -3,7 +3,7 @@
 | Test | Date | Result | Status |
 |---|---|---|---|
 | One tokenization for words and proximities | 2026-12-05 | Document import 16.51 → 15.34 s on TREC-COVID (−7%) | Merged, [#13](https://github.com/qdequele/LIRA/pull/13) |
-| `byPosition` proximity precision | 2026-12-05 | Import 2.5 times faster, index 25% smaller, search 8 to 15 times slower | Merged, [#14](https://github.com/qdequele/LIRA/pull/14), opt-in |
+| `byPosition` proximity precision | 2026-12-05 | Import 2.5 times faster, index 25% smaller, search 8 to 15 times slower | Removal tested locally on 2026-12-19, pending merge |
 | Prefix databases after deletions | 2026-12-06 | A bug fixed; the prefix step is 7 to 10 times shorter for 10 new documents; no gain shown on a whole batch | Merged, [#16](https://github.com/qdequele/LIRA/pull/16) |
 | The legacy indexer is removed | 2026-12-06 | Every suite run passes without it; about 9,100 lines removed. No speed or size measured | Merged, [#21](https://github.com/qdequele/LIRA/pull/21) |
 | Spilled extraction caches sorted and written in parallel | 2026-12-09, 2026-12-11 | TREC-COVID import on a 32-core server: 26.0 → 16.1 s at 16 threads, 23.4 → 14.2 s at 32; no change at 8 threads. One binary, option off and on: 23.6 → 15.3 s, hackernews 54.1 → 38.1 s | Merged, [#48](https://github.com/qdequele/LIRA/pull/48) and [#50](https://github.com/qdequele/LIRA/pull/50), off by default |
@@ -61,6 +61,8 @@ Measured on 2026-12-05, on a 12-core Apple Silicon laptop that ran other work at
 - Document updates and deletions are covered by milli's tests but their speed is not measured.
 
 ## 2. `byPosition` proximity precision
+
+**Historical experiment.** The [removal and migration](#19-retire-the-experimental-positional-proximity-mode) passed local tests on 2026-12-19. The original measurements follow.
 
 Merged on 2026-12-05 in [#14](https://github.com/qdequele/LIRA/pull/14). The entry of `CHANGES.md`:
 
@@ -977,3 +979,21 @@ The Movies input had 31,968 rows and 31,944 unique IDs. Title edits reached the 
 **Limits**
 
 The comparison includes the search changes and the dictionary work in sections 25 and 26. The batch traces help distinguish ID assignment from the end-to-end effects. A batch that changes the vocabulary still needs to update the word dictionary. Large prefix updates still use temporary files. The prefix lists are bounded per merge bucket and again after the merge. A settings change always uses the existing prefix updater.
+
+## 19. Retire the experimental positional proximity mode
+
+### What
+
+Removed `proximityPrecision: byPosition` from the API, indexer and search engine. On first open, LIRA rebuilds word pairs for indexes that used this mode, switches them to `byWord` and removes the obsolete database. Existing `none` settings retain their meaning.
+
+### Why
+
+The December 5, 2026 measurements showed 8–15× slower search despite faster imports and a smaller index. The [wiki preserves the original measurements and method](#2-byposition-proximity-precision).
+
+### Result
+
+On 2026-12-19, the local macOS debug build passed 371 milli unit tests (3 ignored) with `cargo test --locked -p milli --lib` and 11 HTTP integration tests filtered by `settings::proximity_settings` and `settings::word_attribute_index`. The migration test covers all four old enum values, repeats the migration and checks phrase search after rebuilding. The HTTP test checks rejection of new requests and compatibility with stored JSON settings. The generated OpenAPI enum contains only `byWord`, `byAttribute` and `none`.
+
+### Limits
+
+Rebuilding pairs on first open takes time and additional disk space. Back up the database before upgrading. Historical tasks and dumps decode the retired setting as `byWord`. New API requests must use a supported value.

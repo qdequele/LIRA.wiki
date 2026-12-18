@@ -14,7 +14,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 6 | Query-time stemming | 2026-12-05 | Relevance, speed | nDCG@10 +0.0002 to +0.0109; p50 up to +37% | Merged, [#6](https://github.com/qdequele/LIRA/pull/6), off by default | [Search](Tests-Search-and-relevance) |
 | 7 | Search quick wins | 2026-12-05 | Speed | Keyword query mean 3.23 → 1.93 ms; responses byte-identical | Merged, [#10](https://github.com/qdequele/LIRA/pull/10) | [Search](Tests-Search-and-relevance) |
 | 8 | One tokenization for words and proximities | 2026-12-05 | Speed | Import 16.51 → 15.34 s; responses byte-identical | Merged, [#13](https://github.com/qdequele/LIRA/pull/13) | [Indexing](Tests-Indexing) |
-| 9 | `byPosition` proximity precision | 2026-12-05 | Speed, size | Import 2.5× faster, index −25%, search 8 to 15× slower; same results | Merged, [#14](https://github.com/qdequele/LIRA/pull/14), opt-in | [Indexing](Tests-Indexing) |
+| 9 | `byPosition` proximity precision | 2026-12-05 | Speed, size | Import 2.5× faster, index −25%, search 8 to 15× slower; same results | Removal tested locally, see row 44 | [Indexing](Tests-Indexing) |
 | 10 | Prefix databases after deletions | 2026-12-06 | Correctness, speed | Bug fixed; prefix step 7 to 10× shorter for 10 new documents; no gain shown on a batch | Merged, [#16](https://github.com/qdequele/LIRA/pull/16) | [Indexing](Tests-Indexing) |
 | 11 | Rescoring, recall on synthetic vectors | 2026-12-05 | Relevance | recall@10 0.162 → 0.343 | Merged, [#12](https://github.com/qdequele/LIRA/pull/12) | [Vector search](Tests-Vector-search) |
 | 12 | Rescoring, relevance in IRBench | 2026-12-05 | Relevance | 93 to 100% of the lost nDCG@10 recovered | Merged, #12 | [Vector search](Tests-Vector-search) |
@@ -49,13 +49,14 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 41 | Search latency during incremental indexing | 2026-12-18 | Latency, correctness | 800 reads/s and five edits/s over 12 s. Search p95 was 0.879 → 1.229 → 0.811 ms on main, the first patch and the revision. First correct hit was 88.7 → 27.6 → 21.8 ms. Four-second p95 still exceeded main by 0.127 ms. | Open [#66](https://github.com/qdequele/LIRA/pull/66) | [Search](Tests-Search-and-relevance#7-search-latency-during-incremental-indexing) |
 | 42 | Local multi-search under contention | 2026-12-18 | Latency, throughput | 16 queries per batch, 72 clients and 48 slots. Main → first patch → revision gave p95 of 31.67 → 44.92 → 17.01 ms and 3,506 → 3,599 → 5,566 requests/s. | Open [#66](https://github.com/qdequele/LIRA/pull/66) | [Search](Tests-Search-and-relevance#8-local-multi-search-under-contention) |
 | 43 | Assign document IDs only when needed and buffer small prefix updates | 2026-12-18 | Speed, correctness | At 800 reads/s with 1.1 million background documents, main → first patch → revision took 160.3 → 31.3 → 22.6 ms to the first correct search result after a title edit. | Open [#66](https://github.com/qdequele/LIRA/pull/66) | [Indexing](Tests-Indexing#18-assign-document-ids-only-when-needed-and-buffer-small-prefix-updates) |
+| 44 | Retire positional proximity | 2026-12-19 | Migration, API | 371 milli unit tests passed, 3 ignored. 11 targeted HTTP tests passed. Old settings remain readable. | Local change, pending merge | [Indexing](Tests-Indexing#19-retire-the-experimental-positional-proximity-mode) |
 
 ## Where the tests ran
 
 | Machine | Used for |
 |---|---|
 | 12-core Apple Silicon Mac, 32 GiB RAM, macOS 27.3 | Rows 39 to 43. Same host for client and server, four indexing threads |
-| MacBook, Apple Silicon, 12 cores, macOS | Rows 1 to 3, 7 to 11, 15, 16, 20, 25 to 27, 30 to 32 and 34 to 36. For rows 8 to 10, 25 to 27, 30 to 32 and 34 to 36 the machine was not idle |
+| MacBook, Apple Silicon, 12 cores, macOS | Rows 1 to 3, 7 to 11, 15, 16, 20, 25 to 27, 30 to 32, 34 to 36 and 44. For rows 8 to 10, 25 to 27, 30 to 32 and 34 to 36 the machine was not idle |
 | AWS c8gd.8xlarge (Graviton4, 32 cores, local NVMe) | Rows 24 to 29 |
 | AWS c7i.4xlarge, IRBench's reference profile | Rows 13 and 19 |
 | IRBench `local` profile (macOS, Docker) | Row 12 |
