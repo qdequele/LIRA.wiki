@@ -286,7 +286,7 @@ The 12-slot case deliberately lowers the default of four searches per core to on
 
 > **Search latency during incremental indexing** (`CHANGES.md`, section 27)
 
-Measured on 2026-12-18 with `b2c97f169` based on `cd392a58c`. [PR #66](https://github.com/qdequele/LIRA/pull/66) is open as a draft.
+Measured on 2026-12-18 with `b2c97f169` based on `cd392a58c`. See [PR #66](https://github.com/qdequele/LIRA/pull/66).
 
 **What**
 
@@ -364,7 +364,7 @@ The measurements are local and include HTTP transport and client processing. A s
 
 > **Local multi-search under contention** (`CHANGES.md`, section 28)
 
-Measured on 2026-12-18 with `b2c97f169` based on `cd392a58c`. [PR #66](https://github.com/qdequele/LIRA/pull/66) is open as a draft.
+Measured on 2026-12-18 with `b2c97f169` based on `cd392a58c`. See [PR #66](https://github.com/qdequele/LIRA/pull/66).
 
 **What**
 
