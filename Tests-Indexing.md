@@ -15,7 +15,8 @@
 | Fields filtered only for equality keep only what equality needs | 2026-12-13 | WANDS, 6 equality-only fields, laptop under load: index 643 → 310 MB (−52%) with `--experimental-equality-only-facet-values`, "extracting facets" 0.67 → 0.32 s; number facet database 1.09 → 0.53 MB with `--experimental-equality-only-number-levels`; filters unchanged and identical; facet distribution +0.15 to 0.3 ms over many candidates, 3× faster over few; search-time `distinct` up to +1.3 ms | Merged, [#60](https://github.com/qdequele/LIRA/pull/60), off by default |
 | An index without proximity or words by attribute (`proximityPrecision: none`, `wordAttributeIndex: whenNeeded`) | 2026-12-13 | TREC-COVID, laptop under load, minimal settings ranked by the words: indexing 3.58 → 2.81 s (−22%), everything but the documents 124.2 → 61.9 MB (−50%), index file 481.7 → 430.8 MB; search mean 0.79 → 0.34 ms; same results except split words, nDCG@10 0.1895 → 0.1910 | Merged, [#62](https://github.com/qdequele/LIRA/pull/62), opt-in |
 | Word positions only for the rules that read them (`wordPosition.index: whenNeeded`) | 2026-12-14 | TREC-COVID, laptop under load, ranking rules without `attribute`, `wordPosition` and `exactness`: index file 1,560.7 → 1,365.5 MB (−12.5%), the two position databases (198 MB) gone; same results (200 of 200 responses); indexing time within the noise. Adding a rule back builds them in 5.5 to 8.0 s | Merged, [#63](https://github.com/qdequele/LIRA/pull/63), opt-in |
-| Reuse unchanged dictionaries during document updates | 2026-12-18 | At 400k background rows, existing-word title edits became searchable in 85.4 → 25.4 ms and metadata in 82.3 → 20.8 ms. With five writes/s, search p95 was 0.94 → 1.59 ms at 800 reads/s and 0.80 → 0.76 ms at 3,200 reads/s | Local branch, unmerged |
+| Reuse unchanged dictionaries during document updates | 2026-12-18 | At 400k background rows, existing-word title edits became searchable in 85.4 → 25.4 ms and metadata in 82.3 → 20.8 ms. With five writes/s, search p95 was 0.94 → 1.59 ms at 800 reads/s and 0.80 → 0.76 ms at 3,200 reads/s | Draft [#66](https://github.com/qdequele/LIRA/pull/66) |
+| Assign document IDs only when needed and buffer small prefix updates | 2026-12-18 | At 800 reads/s with 1.1 million background documents, main → first patch → revision took 160.3 → 31.3 → 22.6 ms to the first correct search result after a title edit. | Draft [#66](https://github.com/qdequele/LIRA/pull/66) |
 
 ## 1. One tokenization for the word and proximity databases
 
@@ -863,7 +864,7 @@ Measured on 2026-12-14 on a MacBook (Apple silicon, 12 cores), local and indicat
 
 > **Reuse unchanged dictionaries during document updates** (`CHANGES.md`, section 26)
 
-Measured on 2026-12-18, local development branch based on `cd392a58c`. Unmerged.
+Measured on 2026-12-18 with `9255c5eec` based on `cd392a58c`. [PR #66](https://github.com/qdequele/LIRA/pull/66) also includes the follow-up changes in sections 27–29.
 
 **What**
 
@@ -933,3 +934,46 @@ python3 workloads/benchmark_incremental.py ./main ./candidate --mode mixed --pai
 **Limits**
 
 New words still require a dictionary rebuild. A change to the set of normalized facet keys still rebuilds the affected field's FST. Old empty entries are not removed retroactively. A merge bucket can copy up to 1,000 changed facet keys before switching to a list of fields. Removing a document from a stored prefix can still require scanning all words with that prefix. The measurements use one Mac. Gains depend on cardinality and on how often batches change the vocabulary and facet keys.
+
+## 18. Assign document IDs only when needed and buffer small prefix updates
+
+> **Assign document IDs only when needed and buffer small prefix updates** (`CHANGES.md`, section 29)
+
+Measured on 2026-12-18 with `b2c97f169` based on `cd392a58c`. [PR #66](https://github.com/qdequele/LIRA/pull/66) is open as a draft.
+
+**What**
+
+A replacement batch creates an iterator of unused internal IDs only when it encounters a missing document. If every ID up to the maximum is present, the next ID follows that maximum. Otherwise the iterator finds holes with a bitmap range operation and returns them first.
+
+For a small document batch that leaves the dictionary unchanged, retain the old and new document IDs for each affected word, exact word, field and position. Apply the difference to the corresponding prefix postings. Include words that the document kept. For example, removing *airport* must keep the document in the *air* results if *airline* is still present.
+
+Only batches of at most 128 documents qualify. If any of the four databases would require more than 128 individual additions and removals, the indexer discards the partial lists and uses the existing prefix updater. That path now skips empty work lists, uses at most one worker per affected prefix and buffers up to 64 KiB per worker before spilling to disk.
+
+**Why**
+
+Even a single replacement used to construct the full set of possible IDs below the last ID, then subtract all existing documents. An index with no holes paid for a large temporary bitmap that supplied no IDs. Small prefix updates also allocated files for workers without any prefixes to process.
+
+**Result**
+
+Two rounds of the three release builds in section 27, with 12 timed replacements of each kind per process after warm-up. Each run uses 400,000 background documents plus controls. The success column includes a task status check after the correct search result. Both columns give **main → previous patch → revision** in milliseconds.
+
+| Edit | First hit p50 | Success observed p50 |
+| --- | ---: | ---: |
+| Title, 64 background terms | 22.2 → 22.2 → 26.1 | 37.3 → 37.9 → 46.0 |
+| Title, existing words | 86.6 → 23.2 → 19.6 | 102.2 → 39.1 → 34.0 |
+| Metadata only | 84.0 → 19.6 → 17.2 | 99.8 → 34.5 → 33.0 |
+| Facet count only | 84.6 → 19.9 → 19.6 | 100.3 → 35.3 → 34.4 |
+| New key on a small facet | 84.3 → 20.0 → 19.4 | 100.3 → 35.9 → 35.2 |
+| New key on a large facet | 128.6 → 63.8 → 60.9 | 143.0 → 78.6 → 76.4 |
+| Spelling only | 126.4 → 19.8 → 19.7 | 141.5 → 35.8 → 35.4 |
+| New word | 87.1 → 76.2 → 73.5 | 102.7 → 90.9 → 88.7 |
+
+For an existing-word title replacement, the batch traces showed 1.373 → 1.333 → 0.015 ms assigning IDs and 53.215 → 2.583 → 0.093 ms processing word dictionaries and prefix postings. With 800 scheduled reads/s the first correct hit took 87.9 → 28.7 → 23.6 ms in the original test and 160.3 → 31.3 → 22.6 ms at 1.1 million background documents. The 64-term control showed no reliable gain. The revision measured 19.4 and 32.7 ms in its two runs, beating main once and trailing it once. These numbers include polling. They do not establish a general slowdown on low-cardinality data.
+
+Two further tests used six alternating pairs of **main → revision**. For 40,000-document batches, time through task success was 190.2 → 114.1 ms for metadata, 299.8 → 232.2 ms for a title rotation and 533.6 → 522.9 ms for deletion. Search p95 after the metadata batch was 0.241 → 0.163 ms.
+
+The Movies input had 31,968 rows and 31,944 unique IDs. Title edits reached the first correct search result in 32.7 → 19.8 ms, metadata in 30.8 → 17.1 ms and genre edits in 31.0 → 17.8 ms. Each process issued 288 queries before editing and 288 immediately after successful edit tasks. HTTP p95 was 0.874 → 0.603 ms before edits and 0.929 → 0.668 ms immediately afterward. The revision had lower p95 than main both before and after updates in all six pairs. The first query after an edit measured 1.004 → 0.709 ms at p95. Within the revision there was still a 0.065 ms rise from the pre-edit p95 to the full post-edit p95.
+
+**Limits**
+
+The comparison includes the search changes and the dictionary work in sections 25 and 26. The batch traces help distinguish ID assignment from the end-to-end effects. A batch that changes the vocabulary still needs to update the word dictionary. Large prefix updates still use temporary files. The prefix lists are bounded per merge bucket and again after the merge. A settings change always uses the existing prefix updater.
