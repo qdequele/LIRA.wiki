@@ -5,6 +5,7 @@
 | Rescoring, recall on synthetic vectors | 2026-12-05 | recall@10 0.162 → 0.343 at the default 3× oversampling | Merged, [#12](https://github.com/qdequele/LIRA/pull/12) |
 | Rescoring, relevance in IRBench | 2026-12-05 | 93 to 100% of the nDCG@10 lost to binary quantization is recovered | Merged, [#12](https://github.com/qdequele/LIRA/pull/12) |
 | Rescoring, latency and disk in IRBench | 2026-12-05/06 | +0 to 8% p50 over binary quantization; the index is as large as a float one | Merged, [#18](https://github.com/qdequele/LIRA/pull/18) |
+| Query embedding cache | 2026-12-19 | For three texts in rotation, a cache of 16 entries reduced 15 calls to 3. Simultaneous cold misses made separate calls. | Existing option, local mock |
 
 The storage layouts tried for vectors in ZeroDB are on [Tests: ZeroDB engine](Tests-ZeroDB-engine).
 
@@ -141,3 +142,33 @@ Index size on disk, first pass:
 - Only the hannoy backend rescores. An index still on arroy ignores the setting.
 - Only searches by vector rescore. "Similar documents" (search by item) still uses the quantized vector of the item.
 - The distance used for rescoring is cosine, the distance of every non-quantized embedder in LIRA.
+
+## Check the existing query embedding cache
+
+### What
+
+Count calls to a local deterministic REST embedder with `--experimental-embedding-cache-entries` set to 0, 2 and 16. The default is 0. No external service or production data was used.
+
+### Why
+
+An application may keep seeing the same queries. Reusing the query vector can save an embedding request while allowing the result list to reflect current documents.
+
+### Result
+
+Measured on 2026-12-19 with the local release control from `CHANGES.md` section 31 on a 12-core Apple Silicon Mac. One temporary index per cache size, three synthetic documents with three-dimensional vectors and `semanticRatio: 1`. Count only calls made during search. The provider waited 100 ms for the concurrent test. Every group returned the same IDs and scores across the three cache settings.
+
+| Requests | No cache | 2 entries | 16 entries |
+|---|---:|---:|---:|
+| Three different texts in rotation, five cycles | 15 | 15 | 3 |
+| Three repetitions of a new text | 3 | 1 | 1 |
+| The same three after editing documents | 3 | 0 | 0 |
+| The same three after changing the embedder URL | 3 | 1 | 1 |
+| Twice with the same 2,001-byte text | 2 | 2 | 2 |
+| Eight simultaneous requests for an unseen text | 8 | 8 | 8 |
+| The same eight again with the cache warm | 8 | 0 | 0 |
+
+Editing the documents changed the top hit from 0 to 2 on every setting. Changing the embedder URL to a mock using another vector for that text changed the top hit to 1. This test reused query embeddings without freezing the search results.
+
+### Limits
+
+A narrow correctness and call-count test. It does not measure customer traffic, memory, latency or provider bills. The cache holds up to the configured entry count per distinct embedder, skips text longer than 2,000 bytes and did not combine simultaneous misses. A provider replacing the model behind an unchanged URL was not tested.

@@ -12,6 +12,7 @@
 | Local multi-search under contention | 2026-12-18 | 16 queries per batch, 72 clients and 48 slots. Main → first patch → revision gave p95 of 31.67 → 44.92 → 17.01 ms and 3,506 → 3,599 → 5,566 requests/s. |
 | Reuse full term matches for stemming and frequency ranking | 2026-12-19 | Median latency with stemming fell 11.5% on WANDS and 7.7% on CQADupStack. All 12,124 additional response comparisons agreed. Local change, pending merge. |
 | Distinct products, facets and word forms | 2026-12-19 | Correct product prices in 32 of 32 cases, every eligible shop listed in 24. |
+| Product code filters with many distinct values | 2026-12-19 | 2,048 timed searches returned the expected IDs. With 500,000 codes, median prefix 157 µs and substring 7,765 µs. |
 
 Vector search is on [Tests: vector search](Tests-Vector-search). Historical tests for `byPosition` are on [Tests: indexing](Tests-Indexing).
 
@@ -455,3 +456,30 @@ A product can be sold by more than one shop. Counting the cheapest eligible offe
 ### Limits
 
 The catalog cases check behavior on selected data. They do not measure performance on large catalogs or cover every locale, filter combination or deployment mode.
+
+## 11. Product code filters with many distinct values
+
+### What
+
+Compare equality, `STARTS WITH` and the experimental `CONTAINS` filter on a high-cardinality field. No search terms or sorting.
+
+### Why
+
+An operator may know only the middle of a product code. Measure the cost of the available filter as the number of different codes grows.
+
+### Result
+
+Measured on 2026-12-19 with the local release control from `CHANGES.md` section 31 on a shared 12-core Apple Silicon Mac. Synthetic documents had a common name and a unique filterable code consisting of ST, eight decimal digits and YZ. Only the name was searchable. Enable `containsFilter`. Each catalog used a fresh index. The largest catalog ran on a second process. A persistent local HTTP client issued 16 warm-up requests per condition and then 128 timed searches per condition in shuffled order. The client timed each search through JSON decoding.
+
+Equality used the whole code. Prefix used ST and the eight digits. The matching substring used the eight digits alone. The negative control added Q before the digits. Each response requested at most two IDs. All 2,048 timed searches returned exactly the expected ID or no hit for the negative control. Cells show median / p95 in microseconds.
+
+| Codes | Equality | Prefix | Contains, one hit | Contains, no hit |
+|---:|---:|---:|---:|---:|
+| 1,000 | 98 / 218 | 101 / 225 | 123 / 272 | 120 / 224 |
+| 10,000 | 137 / 149 | 145 / 160 | 296 / 345 | 297 / 332 |
+| 50,000 | 135 / 142 | 145 / 152 | 911 / 947 | 908 / 936 |
+| 500,000 | 141 / 158 | 157 / 174 | 7,765 / 8,063 | 7,948 / 8,273 |
+
+### Limits
+
+One warm run per size with uniform codes and a single client. The test does not cover short substrings matching many values, complex filters, multilingual text or concurrent traffic. A substring filter is a different operation from ranked infix search.
