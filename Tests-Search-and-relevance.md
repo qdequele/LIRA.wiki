@@ -10,8 +10,10 @@
 | Search concurrency and permit handoffs | 2026-12-18 | With 24 clients, single-search p95 was 4.72 → 4.73 ms at 48 slots. For 16-query multi-search it was 15.24 → 7.18 ms at 24 clients and 12 slots, but 30.14 → 46.35 ms at 72 clients and 48 slots. A separate 72-client test at 12 slots measured 21.19 ms on the branch |
 | Search latency during incremental indexing | 2026-12-18 | 800 reads/s and five edits/s over 12 s. Search p95 was 0.879 → 1.229 → 0.811 ms on main, the first patch and the revision. First correct hit was 88.7 → 27.6 → 21.8 ms. Four-second p95 still exceeded main by 0.127 ms. |
 | Local multi-search under contention | 2026-12-18 | 16 queries per batch, 72 clients and 48 slots. Main → first patch → revision gave p95 of 31.67 → 44.92 → 17.01 ms and 3,506 → 3,599 → 5,566 requests/s. |
+| Reuse full term matches for stemming and frequency ranking | 2026-12-19 | Median latency with stemming fell 11.5% on WANDS and 7.7% on CQADupStack. All 12,124 additional response comparisons agreed. Local change, pending merge. |
+| Distinct products, facets and word forms | 2026-12-19 | Correct product prices in 32 of 32 cases, every eligible shop listed in 24. |
 
-Vector search is on [Tests: vector search](Tests-Vector-search). `byPosition`, which trades search time for indexing time, is on [Tests: indexing](Tests-Indexing).
+Vector search is on [Tests: vector search](Tests-Vector-search). Historical tests for `byPosition` are on [Tests: indexing](Tests-Indexing).
 
 ## 1. The baseline: Meilisearch in IRBench
 
@@ -84,7 +86,7 @@ Limits:
 
 ## 4. Search quick wins
 
-Merged on 2026-12-05 in [#10](https://github.com/qdequele/LIRA/pull/10) (`CHANGES.md` still says "not merged yet"). The entry of `CHANGES.md`:
+Merged on 2026-12-05 in [#10](https://github.com/qdequele/LIRA/pull/10). The entry of `CHANGES.md`:
 
 > **Search quick wins: scoring, term derivations, match highlighting** (`CHANGES.md`, section 2)
 
@@ -126,7 +128,7 @@ Measured on 2026-12-05 on a MacBook (arm64, 12 cores), TREC-COVID (171,331 docum
 
 ## 5. Search requests on several threads
 
-Merged on 2026-12-09 in [#49](https://github.com/qdequele/LIRA/pull/49), off by default (`CHANGES.md` still says "not merged yet"). The entry of `CHANGES.md`:
+Merged on 2026-12-09 in [#49](https://github.com/qdequele/LIRA/pull/49), off by default. The entry of `CHANGES.md`:
 
 > **Search requests on several threads** (`CHANGES.md`, section 12)
 
@@ -390,3 +392,66 @@ A separate overload test sent 2,880 requests across the previous patch and the r
 **Limits**
 
 The worker limit covers serial local batches with multiple queries. Remote searches, sharding, joins, personalization, vectors and the experimental helper pool retain their own execution paths. Closed-loop results depend on response size, query cost and the number of clients. The synthetic batch returns one hit per query.
+
+## 9. Reuse full term matches for stemming and frequency ranking
+
+Local change based on `41077f6b5` with the positional proximity removal. Pending merge. No change to public settings, defaults or the data format.
+
+### What
+
+When frequency ranking looks up the full set of documents matching a term with multiple word variants, keep that set for the rest of the search. Only an unrestricted lookup of the whole term can populate the cache. Intersect the stored set with the current candidates on every restricted lookup. Recompute any subset such as the exact word alone. The total budget per search is 256 KiB of serialized bitmap payload. Skip entries that would exceed it.
+
+If both a typo and a stem lead to the same word and the same searchable fields, read the postings once. Keep the two derivations for ranking and highlighting. Reuse the right side of a proximity comparison across left variants and avoid cloning the candidate set for ordinary word pairs.
+
+### Why
+
+Frequency matching gathers all the variants to determine how common a term is. Ranking can collect them again. For example, the word `book` can match `books` through both stemming and typo tolerance. Reading it twice does not add documents. Reusing the set inside one search avoids indexing a second copy of the postings or invalidating anything across updates.
+
+### Result
+
+Measured on 2026-12-19 on a shared 12-core Apple Silicon Mac with 32 GiB of RAM. Both binaries were built with `cargo build --release --locked -p meilisearch --no-default-features`. The control includes the same positional proximity removal. Each server used four indexing threads. WANDS had 42,994 products and 480 queries. CQADupStack had 89,008 documents and 1,746 queries. Searchable fields were name, product class, category, features and description on WANDS, and title and text on CQADupStack.
+
+One local HTTP client used persistent connections. The timer covered sending the request through reading the response body, excluding JSON parsing. The default `frequency` strategy returned up to 20 IDs. Warm each query once, then run three shuffled passes alternating which binary receives the request first. Swap the two database copies and repeat with a different seed. The table gives pooled latency in microseconds, control → change. All 26,712 timed pairs agreed on the results.
+
+| Dataset | Stemming | Median (µs) | p95 (µs) | Change in median |
+|---|---|---:|---:|---:|
+| WANDS | Off | 401.4 → 368.8 | 878.3 → 844.2 | −8.1% |
+| WANDS | On | 433.7 → 383.8 | 985.2 → 917.9 | −11.5% |
+| CQADupStack | Off | 1,055.3 → 1,011.7 | 2,301.8 → 2,205.1 | −4.1% |
+| CQADupStack | On | 1,261.5 → 1,164.3 | 3,013.9 → 2,811.5 | −7.7% |
+
+Enabling stemming still raised median latency by 4.1% on WANDS and 15.1% on CQADupStack after the change, down from 8.0% and 19.5%. With stemming enabled and four closed-loop clients, the median throughput of four alternating rounds rose from 7,041.5 to 7,916.9 requests/s on WANDS (+12.4%, 14,400 requests per round) and from 2,427.8 to 2,652.0 on CQADupStack (+9.2%, 6,984 requests per round). These rates measure four clients only.
+
+Two shorter runs with `last` and `all` used 330 queries per dataset, two passes and both stemming settings. All 5,280 response pairs matched. With stemming enabled, median improvements ranged from 0.2% to 2.4%.
+
+In a separate comparison, all 12,124 response pairs agreed after excluding request IDs and timing. This covers 8,904 searches with up to 100 hits and detailed ranking scores, 1,600 searches with highlighting and match positions, and 1,620 cases with combinations of languages, synonyms, prefixes, phrases, typo settings, field restrictions, filters, facets, distinct, pagination and changed documents. The first two groups cover stemming off, on, ranking stems as exact and excluding the last searchable field from stemming.
+
+On the control, enabling stemming raised mean nDCG@10 from 0.55662 to 0.56326 on WANDS and 0.25948 to 0.26519 on CQADupStack. Recall@100 went from 0.22128 to 0.22783 and 0.40756 to 0.42809. These are keyword queries scored locally against the IRBench judgments with linear gains and binary recall. One WANDS query lacked a positive judgment and was excluded. The code change preserved the scores for each setting.
+
+The milli library tests passed in both editions (374 passed and 3 ignored in each). The selected search, stemming, typo tolerance and proximity HTTP tests had 358 passes and 5 ignored. Formatting and milli Clippy checks passed in both builds.
+
+### Limits
+
+The largest gains depend on `frequency`. The workloads used warm local data and short responses. They do not measure cold reads, saturation, fleet memory or distributed ranking. The serialized bitmap limit excludes allocator and map overhead. Equal responses establish compatibility on the tested cases. They do not establish that all field exclusions behave as intended. The relevance comparison covers two datasets and has no significance test.
+
+## 10. Check distinct products, facets and word forms
+
+### What
+
+On 2026-12-19, use small synthetic catalogs and a local development build based on `41077f6b5` with the positional proximity removal. Test the behavior of `distinct`, pagination, filtering, stemming and experimental features.
+
+### Why
+
+A product can be sold by more than one shop. Counting the cheapest eligible offers and counting the shops that can sell a product answer different questions.
+
+### Result
+
+- On a debug build, seven offers included three eligible offers for two shoes. Filter for stock, city, color and size, sort by ascending price, request distinct products and facet by price band and shop. Test all eight stock combinations and four pagination requests. All 32 searches returned the expected products in the correct order with the expected price-band counts. The shop facet listed every eligible shop in 24 of 32 cases. A second request without `distinct` recovered the shops but counted two offers when one shop offered the same product twice.
+- With five matching documents and `maxTotalHits` set to 3, a search with two hits per page reported 3 hits and 2 pages. A separate document fetch returned all 5 documents.
+- With the release build, filtering on red and size 42 also matched a product whose red variant was size 40 and whose blue variant was size 42. The two conditions can match different objects in the same array.
+- With stemming enabled and typo tolerance disabled, a completed query for `running` also matched `run`. A completed query for `children` missed `child`. A trailing space distinguished completed words from prefixes. Searching for `XYZ6` missed `AK1243XYZ6789` while the experimental `CONTAINS` filter matched it.
+- On the local change from section 9, the HTTP integration tests for dynamic search rules and the experimental metrics feature had 46 passes and 1 ignored test.
+
+### Limits
+
+The catalog cases check behavior on selected data. They do not measure performance on large catalogs or cover every locale, filter combination or deployment mode.

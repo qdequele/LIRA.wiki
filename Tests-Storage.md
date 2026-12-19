@@ -297,7 +297,7 @@ Measured on 2026-12-13 on a MacBook (Apple silicon, 12 cores), local and indicat
 
 ## 8. Documents written in id order and appended, behind `--experimental-ordered-document-writes`
 
-Status: open ([#65](https://github.com/qdequele/LIRA/pull/65)). Off by default. Copied from `CHANGES.md` entry 24.
+Status: merged on 2026-12-14 ([#65](https://github.com/qdequele/LIRA/pull/65)). Off by default. Copied from `CHANGES.md` entry 24.
 
 **What**
 

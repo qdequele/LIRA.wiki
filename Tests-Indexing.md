@@ -15,8 +15,12 @@
 | Fields filtered only for equality keep only what equality needs | 2026-12-13 | WANDS, 6 equality-only fields, laptop under load: index 643 → 310 MB (−52%) with `--experimental-equality-only-facet-values`, "extracting facets" 0.67 → 0.32 s; number facet database 1.09 → 0.53 MB with `--experimental-equality-only-number-levels`; filters unchanged and identical; facet distribution +0.15 to 0.3 ms over many candidates, 3× faster over few; search-time `distinct` up to +1.3 ms | Merged, [#60](https://github.com/qdequele/LIRA/pull/60), off by default |
 | An index without proximity or words by attribute (`proximityPrecision: none`, `wordAttributeIndex: whenNeeded`) | 2026-12-13 | TREC-COVID, laptop under load, minimal settings ranked by the words: indexing 3.58 → 2.81 s (−22%), everything but the documents 124.2 → 61.9 MB (−50%), index file 481.7 → 430.8 MB; search mean 0.79 → 0.34 ms; same results except split words, nDCG@10 0.1895 → 0.1910 | Merged, [#62](https://github.com/qdequele/LIRA/pull/62), opt-in |
 | Word positions only for the rules that read them (`wordPosition.index: whenNeeded`) | 2026-12-14 | TREC-COVID, laptop under load, ranking rules without `attribute`, `wordPosition` and `exactness`: index file 1,560.7 → 1,365.5 MB (−12.5%), the two position databases (198 MB) gone; same results (200 of 200 responses); indexing time within the noise. Adding a rule back builds them in 5.5 to 8.0 s | Merged, [#63](https://github.com/qdequele/LIRA/pull/63), opt-in |
-| Reuse unchanged dictionaries during document updates | 2026-12-18 | At 400k background rows, existing-word title edits became searchable in 85.4 → 25.4 ms and metadata in 82.3 → 20.8 ms. With five writes/s, search p95 was 0.94 → 1.59 ms at 800 reads/s and 0.80 → 0.76 ms at 3,200 reads/s | Open [#66](https://github.com/qdequele/LIRA/pull/66) |
-| Assign document IDs only when needed and buffer small prefix updates | 2026-12-18 | At 800 reads/s with 1.1 million background documents, main → first patch → revision took 160.3 → 31.3 → 22.6 ms to the first correct search result after a title edit. | Open [#66](https://github.com/qdequele/LIRA/pull/66) |
+| Reuse unchanged dictionaries during document updates | 2026-12-18 | At 400k background rows, existing-word title edits became searchable in 85.4 → 25.4 ms and metadata in 82.3 → 20.8 ms. With five writes/s, search p95 was 0.94 → 1.59 ms at 800 reads/s and 0.80 → 0.76 ms at 3,200 reads/s | Merged, [#66](https://github.com/qdequele/LIRA/pull/66) |
+| Assign document IDs only when needed and buffer small prefix updates | 2026-12-18 | At 800 reads/s with 1.1 million background documents, main → first patch → revision took 160.3 → 31.3 → 22.6 ms to the first correct search result after a title edit. | Merged, [#66](https://github.com/qdequele/LIRA/pull/66) |
+| Twenty indexes under sustained writes | 2026-12-10 | At 5,000 documents/s, the median wait for a marker by ID was 14.1, 2.1 and 1.1 s at batch limits of 1, 4 and 20. At 20,000 documents/s, 4 beat 20. | Earlier [measurement](https://github.com/qdequele/LIRA/commit/21367fd91), code merged in [#51](https://github.com/qdequele/LIRA/pull/51) |
+| Import optimizations on a changing product catalog | 2026-12-19 | All 13 WANDS runs agreed on fetched documents and search results after each stage. Median import was 4.05 → 3.20 s with four options. Ranges overlapped. | Existing options, local check |
+| Document metadata and task completion | 2026-12-19 | Dates stayed user supplied. The task stream returned an extra UID. | Observed on a local build |
+| Automatic batching and concurrent index batches | 2026-12-19 | All 2,700 additions appeared in search. One index took 1,476 ms for 100 separate requests and 30 ms for one bulk request. | Existing behavior, local check |
 
 ## 1. One tokenization for the word and proximity databases
 
@@ -123,7 +127,7 @@ CQADupStack (89,008 documents), one round:
 
 ## 3. Prefix databases: correct after deletions, updated from the changed words
 
-Merged on 2026-12-06 in [#16](https://github.com/qdequele/LIRA/pull/16) (`CHANGES.md` still says "not merged yet"). The entry of `CHANGES.md`:
+Merged on 2026-12-06 in [#16](https://github.com/qdequele/LIRA/pull/16). The entry of `CHANGES.md`:
 
 > **Prefix databases: correct after deletions, updated from the changed words on additions** (`CHANGES.md`, section 7)
 
@@ -167,7 +171,7 @@ Measured on 2026-12-06, on a 12-core Apple Silicon laptop that ran other work at
 
 ## 4. The legacy indexer is removed
 
-Merged on 2026-12-06 in [#21](https://github.com/qdequele/LIRA/pull/21) (`CHANGES.md` still says "not merged yet"). The entry of `CHANGES.md`:
+Merged on 2026-12-06 in [#21](https://github.com/qdequele/LIRA/pull/21). The entry of `CHANGES.md`:
 
 > **The legacy indexer is removed** (`CHANGES.md`, section 8)
 
@@ -447,6 +451,21 @@ Measured on 2026-12-11 on an AWS `c8gd.8xlarge` (32 vCPU, 64 GiB, 16 indexing th
 - No task failed, and every index holds its documents. Search answers were not compared in these runs.
 - The second round of "N=4, three options" took 47.1 s against 35.9 and 36.8 s for the others; the cause was not looked for.
 
+**Previously unmerged 20-index measurements.** The [measurement commit](https://github.com/qdequele/LIRA/commit/21367fd91) records experiments run on 2026-12-10 on an idle AWS `c8gd.8xlarge` with 32 vCPUs, 64 GiB of RAM and local NVMe. The release build `888938d` predates ordered writes and used 16 indexing threads. Each request ended with a marker document. The client timed from the start of the request until a document lookup found the marker, polling every 20 ms. This measures visibility by ID. The test did not issue a keyword query.
+
+TREC-COVID was divided between 20 indexes. Each case ran three times with the batch limit rotated. The table gives the median of the runs. Starting all 20 imports at once sent 8,566 documents per index. The streams sent 500 or 2,000 documents per index every two seconds for 120 seconds.
+
+| Input across the 20 indexes | One batch | Four batches | Twenty batches |
+|---|---:|---:|---:|
+| Burst, median time to marker | 16.5 s | 10.9 s | 11.2 s |
+| 5,000 documents/s, median | 14.1 s | 2.1 s | 1.1 s |
+| 5,000 documents/s, p99 | 37.2 s | 6.0 s | 2.7 s |
+| 20,000 documents/s, median | 54.3 s | 23.7 s | 37.3 s |
+| 20,000 documents/s, p99 | 131.3 s | 52.0 s | 89.7 s |
+| 20,000 documents/s, achieved rate | 10,593/s | 15,428/s | 13,313/s |
+
+Every index held the expected document count in all 27 runs. No configuration kept up with the heavier stream. Peak resident memory across cases reached 8.5 GiB with one batch, 14.9 GiB with four and 19.3 GiB with twenty. These numbers come from the earlier build. The 20-index test did not cover updates, mixed index sizes or different memory limits.
+
 **Limits**
 
 - A tick waits for its slowest batch: no new batch starts when one finishes early. The `finishedAt` of every batch of a tick is the end of the tick.
@@ -454,7 +473,7 @@ Measured on 2026-12-11 on an AWS `c8gd.8xlarge` (32 vCPU, 64 GiB, 16 indexing th
 - Settings batches that reindex do not split the memory budget. Each batch keeps its own floor of 50 MiB of writer buffer per thread, so two batches use twice that floor.
 - The ordering rule is stricter than needed: any earlier task that is not a single-index document or settings operation stops the search for more batches.
 - An index evicted from the index cache while a concurrent batch uses it was not tested.
-- The laptop runs vary by up to 9 s. The server measurement is one dataset, four indexes of the same size and N=4 only.
+- The laptop runs vary by up to 9 s. The two server tests used one dataset and equally sized indexes. The builds and workloads differ.
 
 ## 9. Indexing threads chosen from the search load
 
@@ -997,3 +1016,97 @@ On 2026-12-19, the local macOS debug build passed 371 milli unit tests (3 ignore
 ### Limits
 
 Rebuilding pairs on first open takes time and additional disk space. Back up the database before upgrading. Historical tasks and dumps decode the retired setting as `byWord`. New API requests must use a supported value.
+
+## 20. Test the import optimizations on a changing product catalog
+
+Local verification on 2026-12-19 of the options in `CHANGES.md` sections 13–15, 18, 19 and 24. No defaults changed.
+
+### What
+
+Compare five configurations of a single release binary. The four options in the proposed bulk import combination are `--experimental-parallel-cache-freeze`, `--experimental-word-pair-ids`, `--experimental-ordered-index-writes` and `--experimental-writer-leaf-finger`.
+
+### Why
+
+The server runs in `CHANGES.md` sections 18 and 19 timed imports into empty indexes. This check also compares results after partial edits, replacements, deletions and reinsertion with stemming enabled.
+
+### Result
+
+Measured on 2026-12-19 on a shared 12-core Apple Silicon Mac with 32 GiB of RAM. Local LIRA based on `41077f6b5` with the positional proximity removal, before the search optimization in `CHANGES.md` section 31. Release build with `--no-default-features`, four indexing threads. Each run started with an empty index. The two WANDS requests contained 21,497 documents each. Searchable fields in order were name, product class, category, features and description. Product class and two count fields were filterable. Both counts were sortable.
+
+Each run then partially edited 1,000 products, replaced 400, deleted 300 and reinserted those 300. After import and each of the four subsequent stages, compare the complete ordered sequence from document fetches and the results of 101 searches including filters, facets, sorting and scores. Compare canonical JSON after excluding the request ID and processing time. All 13 runs agreed at each stage. The five stages contained 42,994, 42,994, 42,994, 42,694 and 42,994 products respectively.
+
+Medians of the server-reported task durations in seconds. Import is the sum of the two import tasks per run. File size is the total length of the index data files after import in decimal MB.
+
+| Configuration | Runs | Import (range) | Partial edit | Replace | Delete | Reinsert | File MB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| All options off | 3 | 4.05 (3.79–7.35) | 0.259 | 0.138 | 0.368 | 0.369 | 517.5 |
+| Three options (omit word-pair IDs) | 2 | 3.68 (3.36–3.99) | 0.288 | 0.154 | 0.376 | 0.355 | 478.8 |
+| Four options | 3 | 3.20 (3.18–4.47) | 0.245 | 0.131 | 0.349 | 0.317 | 478.8 |
+| Four plus ordered document writes | 3 | 4.10 (3.15–4.14) | 0.310 | 0.161 | 0.373 | 0.371 | 464.5 |
+| Four plus numeric cache keys | 2 | 3.57 (3.08–4.06) | 0.259 | 0.126 | 0.357 | 0.389 | 479.1 |
+
+### Limits
+
+One host, one dataset, two or three runs per configuration and varying background load, including compilation during the first series. The import times overlap. These measurements exercise the combination. They cannot establish an isolated speedup for a particular flag. The test compares API results across configurations. It does not test recovery after a crash, measure peak memory or establish that a cache spilled in each run.
+
+## 21. Check document metadata and task completion
+
+### What
+
+Exercise local HTTP writes, document retrieval, keyword search and the experimental task stream on temporary indexes on 2026-12-19. Use synthetic documents on the development build based on `41077f6b5` with the positional proximity removal.
+
+### Why
+
+An index has timestamps and writes return task IDs. Check which of these properties exist on the documents themselves and when a client can observe a change.
+
+### Result
+
+- A write without the configured primary key failed with `missing_document_id`. With no primary key and no candidate field, it failed with `index_primary_key_no_candidate_found`.
+- On a release build, inserting three documents left the first without dates and preserved the two pairs of supplied numeric timestamps. A partial update kept the old dates and a replacement that omitted them removed them. Filtering and sorting on supplied dates worked after configuring those fields.
+- On a debug build, a partial stock update returned HTTP 202. On the same server, stock was 4 before the request and 7 when checked after the task succeeded.
+- On a release build, a client opened `GET /tasks/stream?uids=2&statuses=succeeded` after enabling task streaming. It then submitted two document writes in order. The stream returned successful events for both tasks 1 and 2, including one outside the requested UID filter.
+
+### Limits
+
+These are single-server observations. They cover neither concurrent overwrites nor replica lag, reconnects or authorization boundaries. No new HTTP option was added.
+
+## 22. Measure small writes with automatic batching and concurrent index batches
+
+Local verification of the existing scheduler. No change to scheduling or defaults.
+
+### What
+
+Measure how quickly a keyword search can find new documents. Vary the number of documents in one HTTP request on a single index. Separately, vary the maximum number of index batches running at once across 20 indexes.
+
+### Why
+
+The scheduler can combine enqueued tasks. It still accepts each request separately. The earlier 20-index experiment in section 8 timed document lookup by ID. Here the client checks a full-text query and verifies the returned IDs.
+
+### Result
+
+Measured on 2026-12-19 on a shared 12-core Apple Silicon Mac with 32 GiB of RAM, using the release control from [the search test](Tests-Search-and-relevance#9-reuse-full-term-matches-for-stemming-and-frequency-ranking) and four indexing threads. Each run started a fresh local server. Each index began with 1,000 WANDS products, keeping ID, name, product class and description. Each new document had a unique ID and the same new marker word in its name. An independent client repeatedly searched for the completed word, requesting IDs. At the end, verify the expected IDs and document count per index and a successful task for every write.
+
+**One index.** One client sent the same 100 new documents, waiting for the HTTP acknowledgment of each request before the next. Search polling targeted one request per 10 ms. Times start at the beginning of the first write. Each row gives the median of three runs in rotated order. The batch count is the number of different batch IDs in the write tasks.
+
+| Requests × documents | Index batches in each run | All requests accepted | First hit | All 100 found |
+|---|---:|---:|---:|---:|
+| 100 × 1 | 21 | 1,437.7 ms | 41.4 ms | 1,476.3 ms |
+| 10 × 10 | 3 | 129.1 ms | 44.4 ms | 161.6 ms |
+| 1 × 100 | 1 | 8.6 ms | 30.3 ms | 30.3 ms |
+
+**Twenty indexes.** Each run sent five waves of 20 individual requests, one per index per wave. Waves were scheduled 100 ms apart. A writer waited for each acknowledgment before its next request, so late waves could start late. One writer visited stores in sequence. The second test used one writer per store. The reader visited all 20 indexes in order, starting a new pass no sooner than 10 ms after the previous start. Times start at the actual start of each individual write. Each row pools 300 writes from three runs in rotated order.
+
+| Writers | Batch limit | Batches per run | Median acknowledgment | Median first hit | p95 first hit |
+|---:|---:|---|---:|---:|---:|
+| 1 | 1 | 40, 40, 40 | 12.1 ms | 554.3 ms | 1,056.8 ms |
+| 1 | 4 | 75, 68, 66 | 16.0 ms | 393.1 ms | 723.3 ms |
+| 1 | 20 | 96, 94, 94 | 16.1 ms | 392.6 ms | 774.2 ms |
+| 20 | 1 | 22, 22, 21 | 160.7 ms | 896.6 ms | 1,313.5 ms |
+| 20 | 4 | 24, 24, 25 | 172.9 ms | 854.4 ms | 1,297.8 ms |
+| 20 | 20 | 40, 31, 23 | 176.0 ms | 821.9 ms | 1,285.6 ms |
+
+All 900 single-index additions and 1,800 multi-index additions across 27 runs were found. Every write task succeeded. With one writer across 20 indexes, going from one batch to four reduced median time to the first observed hit by 29%. With 20 writers the corresponding reduction was 4.7%.
+
+### Limits
+
+Observed search times include polling and contention with the reader. A pass over 20 stores took up to 117 ms. Small differences between limits are inconclusive. The tests used tiny additions and short bursts. They did not exercise cancellations, long backlogs, larger indexes, memory limits or crashes. The comparison with a single request assumes all 100 documents are available immediately. It does not measure a timed buffer or isolate the cost of file creation, durability or HTTP.

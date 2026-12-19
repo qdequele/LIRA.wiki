@@ -13,7 +13,7 @@
 
 ## 2. Pull requests test only the crates they affect
 
-Merged on 2026-12-06 in [#15](https://github.com/qdequele/LIRA/pull/15) (`CHANGES.md` still says "not merged yet"). The entry of `CHANGES.md`:
+Merged on 2026-12-06 in [#15](https://github.com/qdequele/LIRA/pull/15). The entry of `CHANGES.md`:
 
 > **Pull requests test only the crates they affect** (`CHANGES.md`, section 6)
 
@@ -87,7 +87,7 @@ Not run: the Docker image build, the full suites after `main` was merged in, and
 
 ## 4. Shorter pull request CI
 
-Merged on 2026-12-06 in [#19](https://github.com/qdequele/LIRA/pull/19) (`CHANGES.md` still says "not merged yet"). The entry of `CHANGES.md`:
+Merged on 2026-12-06 in [#19](https://github.com/qdequele/LIRA/pull/19). The entry of `CHANGES.md`:
 
 > **Shorter pull request CI** (`CHANGES.md`, section 9)
 
