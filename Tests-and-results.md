@@ -1,6 +1,6 @@
 # Tests and results
 
-Every test and measurement recorded for LIRA, with where its result is. Rows 1 to 38 reflect the state on 2026-12-14 at `c316e9b26`. Rows 39 to 43 were measured on 2026-12-18 using a local branch based on LIRA `main` commit `cd392a58c`. Rows 44 to 49, 51 and 52 were checked on 2026-12-19 on a local branch based on `41077f6b5`. Row 50 restores a measurement from 2026-12-10. Merge statuses were checked through `486e84758`.
+Every test and measurement recorded for LIRA, with where its result is. Rows 1 to 38 reflect the state on 2026-12-14 at `c316e9b26`. Rows 39 to 43 were measured on 2026-12-18 using a local branch based on LIRA `main` commit `cd392a58c`. Rows 44 to 49 and 51 to 53 were checked on 2026-12-19 on a local branch based on `41077f6b5`. Row 50 restores a measurement from 2026-12-10. Merge statuses were checked through `486e84758`.
 
 The rule of `CHANGES.md` applies here too: a result is on these pages only when it was measured, with its date and its method. What is not measured is listed at the end.
 
@@ -58,12 +58,13 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 50 | Marker visibility across 20 indexes | 2026-12-10 | Latency, throughput | At 5,000 incoming documents/s, median lookup by ID fell from 14.1 s with one batch to 2.1 s with four. At 20,000 documents/s, four batches beat twenty. | Earlier [measurement](https://github.com/qdequele/LIRA/commit/21367fd91), implementation merged in [#51](https://github.com/qdequele/LIRA/pull/51) | [Indexing](Tests-Indexing#8-index-batches-on-different-indexes-at-the-same-time) |
 | 51 | Query embedding cache | 2026-12-19 | API, request count | Three texts repeated five times needed 15 calls with caching off, 3 with 16 entries. Simultaneous misses made 8 calls for 8 requests. | Existing option, local mock | [Vectors](Tests-Vector-search#check-the-existing-query-embedding-cache) |
 | 52 | Product code filters with many distinct values | 2026-12-19 | Speed, correctness | All 2,048 timed answers agreed with the expected IDs. At 500,000 codes, prefix median 157 µs and substring 7,765 µs. | Existing filters, local check | [Search](Tests-Search-and-relevance#11-product-code-filters-with-many-distinct-values) |
+| 53 | Pinning with distinct groups | 2026-12-19 | API, correctness | Both normally skipped tests failed when explicitly selected. A local three-offer example returned the same product on two pages. | Existing behavior, unresolved | [Search](Tests-Search-and-relevance#12-check-pinned-results-against-distinct-groups) |
 
 ## Where the tests ran
 
 | Machine | Used for |
 |---|---|
-| 12-core Apple Silicon Mac, 32 GiB RAM | Rows 45 to 49, 51 and 52, local HTTP tests. Four indexing threads for the release benchmarks |
+| 12-core Apple Silicon Mac, 32 GiB RAM | Rows 45 to 49 and 51 to 53, local HTTP tests. Four indexing threads for the release benchmarks |
 | 12-core Apple Silicon Mac, 32 GiB RAM, macOS 27.3 | Rows 39 to 43. Same host for client and server, four indexing threads |
 | MacBook, Apple Silicon, 12 cores, macOS | Rows 1 to 3, 7 to 11, 15, 16, 20, 25 to 27, 30 to 32, 34 to 36 and 44. For rows 8 to 10, 25 to 27, 30 to 32 and 34 to 36 the machine was not idle |
 | AWS c8gd.8xlarge (Graviton4, 32 cores, local NVMe) | Rows 24 to 29 and 50 |
@@ -77,7 +78,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 
 ## Datasets
 
-- **WANDS** (42,994 products) in rows 45 and 46. Row 49 used 1,000 WANDS documents per index and synthetic additions. Rows 47, 48, 51 and 52 used synthetic documents. Row 50 divided TREC-COVID across 20 indexes.
+- **WANDS** (42,994 products) in rows 45 and 46. Row 49 used 1,000 WANDS documents per index and synthetic additions. Rows 47, 48 and 51 to 53 used synthetic documents. Row 50 divided TREC-COVID across 20 indexes.
 - **Deterministic synthetic documents** for rows 39 to 43. Search used 80,000 titles of 32 words each. Point updates used 400,000 background titles and tags plus control documents. Row 41 also varies index size and uses two signed tenant restrictions.
 - **Movies** in rows 40, 41 and 43. The file referenced by `workloads/movies.json` has 31,968 rows and 31,944 distinct IDs. Eight queries come from `workloads/search/movies.json` and `workloads/search/filterable-movies.json`.
 - **TREC-COVID** (171,332 documents, 218 MB of NDJSON): rows 7 to 10, 29 to 32 and 35, searched during the imports of row 28.

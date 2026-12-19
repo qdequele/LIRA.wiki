@@ -13,6 +13,7 @@
 | Reuse full term matches for stemming and frequency ranking | 2026-12-19 | Median latency with stemming fell 11.5% on WANDS and 7.7% on CQADupStack. All 12,124 additional response comparisons agreed. Local change, pending merge. |
 | Distinct products, facets and word forms | 2026-12-19 | Correct product prices in 32 of 32 cases, every eligible shop listed in 24. |
 | Product code filters with many distinct values | 2026-12-19 | 2,048 timed searches returned the expected IDs. With 500,000 codes, median prefix 157 µs and substring 7,765 µs. |
+| Pinning with distinct groups | 2026-12-19 | Both normally skipped tests failed when selected. The local and federated cases included duplicate groups. |
 
 Vector search is on [Tests: vector search](Tests-Vector-search). Historical tests for `byPosition` are on [Tests: indexing](Tests-Indexing).
 
@@ -451,7 +452,7 @@ A product can be sold by more than one shop. Counting the cheapest eligible offe
 - With five matching documents and `maxTotalHits` set to 3, a search with two hits per page reported 3 hits and 2 pages. A separate document fetch returned all 5 documents.
 - With the release build, filtering on red and size 42 also matched a product whose red variant was size 40 and whose blue variant was size 42. The two conditions can match different objects in the same array.
 - With stemming enabled and typo tolerance disabled, a completed query for `running` also matched `run`. A completed query for `children` missed `child`. A trailing space distinguished completed words from prefixes. Searching for `XYZ6` missed `AK1243XYZ6789` while the experimental `CONTAINS` filter matched it.
-- On the local change from section 9, the HTTP integration tests for dynamic search rules and the experimental metrics feature had 46 passes and 1 ignored test.
+- On the local change from section 9, the HTTP integration tests for dynamic search rules and the experimental metrics feature had 46 passes and 1 ignored test. Section 12 reports the separate run of the skipped pinning case.
 
 ### Limits
 
@@ -483,3 +484,25 @@ Equality used the whole code. Prefix used ST and the eight digits. The matching 
 ### Limits
 
 One warm run per size with uniform codes and a single client. The test does not cover short substrings matching many values, complex filters, multilingual text or concurrent traffic. A substring filter is a different operation from ranked infix search.
+
+## 12. Check pinned results against distinct groups
+
+### What
+
+Run the two integration tests normally skipped for the interaction of pinning and `distinct`. Reproduce the local behavior over HTTP with synthetic products and different page sizes.
+
+### Why
+
+A promoted result and an ordinary result may represent two offers for one product. Grouping must have defined behavior for hits, counts and pagination in that case.
+
+### Result
+
+On 2026-12-19, ran the local test binary with `--ignored search_distinct_deduplicates_pinned_documents --test-threads=1` and snapshot updates disabled. Both the local and federated tests failed. Both returned the pinned document and an ordinary document with the same distinct value. The local response had three hits and estimated one result. The federated response estimated three. Both fixtures expected two hits for two different series.
+
+On the same 12-core Apple Silicon Mac, repeated the local case with three synthetic offers for two shoes on both release binaries in section 9. Two versions of the fixture included or excluded the query word from the featured offer. Test with and without a pin at position zero, with `last` and `frequency`, and with five combinations of pagination and facets. All 40 requests per build gave the same IDs, product groups, counts and facets across builds.
+
+Without the pin, the full result listed Ridge and Summit once each. With the pin and `frequency`, a ten-hit page returned Ridge, Ridge and Summit and reported a total of 1. The product facet contained only Ridge. With one hit per page, the first two pages both returned Ridge and the total was 2. This also happened when the featured offer matched the query directly.
+
+### Limits
+
+The snapshots express one proposed behavior for a feature with unsettled semantics. The test records the disagreement and the repeated group. It leaves the implementation unchanged. The two ignored tests are separate from the passing default suites. Other rule actions were outside this check.
