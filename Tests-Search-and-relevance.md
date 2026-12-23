@@ -14,6 +14,7 @@
 | Distinct products, facets and word forms | 2026-12-19 | Correct product prices in 32 of 32 cases, every eligible shop listed in 24. |
 | Product code filters with many distinct values | 2026-12-19 | 2,048 timed searches returned the expected IDs. With 500,000 codes, median prefix 157 µs and substring 7,765 µs. |
 | Pinning with distinct groups | 2026-12-19 | Both normally skipped tests failed when selected. The local and federated cases included duplicate groups. |
+| IRBench keyword tuning | 2026-12-23 | Across four corpora, LIRA served 1.74 to 2.80 times the throughput of Meilisearch with independently tuned settings. |
 
 Vector search is on [Tests: vector search](Tests-Vector-search). Historical tests for `byPosition` are on [Tests: indexing](Tests-Indexing).
 
@@ -506,3 +507,34 @@ Without the pin, the full result listed Ridge and Summit once each. With the pin
 ### Limits
 
 The snapshots express one proposed behavior for a feature with unsettled semantics. The test records the disagreement and the repeated group. It leaves the implementation unchanged. The two ignored tests are separate from the passing default suites. Other rule actions were outside this check.
+
+## 13. IRBench with independently tuned keyword search
+
+**What**
+
+Compare Meilisearch 1.60.0 (`94a613c79`) with LIRA main (`342f71730`) using IRBench lab (`906d652`). Both binaries were built from source in separate target directories with `cargo build --release --locked -p meilisearch --no-default-features`.
+
+**Why**
+
+The defaults differ. Meilisearch drops the last query words first and LIRA drops the most frequent first. Choosing settings separately lets us compare what each engine can achieve on held-out queries.
+
+**Result**
+
+On 2026-12-23, one AWS c7i.4xlarge in Ireland with 16 vCPUs, 32 GiB RAM and gp3 ran one engine at a time with a local load generator. Three fresh imports per engine and corpus at defaults and three more with selected settings. Search returns the top 100 IDs. Latency is measured at concurrency one after warm-up. Throughput is the best 10-second step at concurrency 1, 2, 4, 8, 16 or 32 with p99 at most 500 ms. No request errors across the 48 measurements.
+
+IRBench assign_halves split each corpus by query ID. On the tune half, maximize nDCG@10 over last, frequency and all, with and without Lucene English stop words, with and without a combined ranking and typo change (attributeRank before typo, typo thresholds 3 and 6). LIRA also tried each option with English stemming. All winners used frequency. SciFact, FiQA and ESCI selected stop words. ESCI selected the ranking and typo change. LIRA selected stemming except on FiQA.
+
+Each pair is Meilisearch → LIRA. Relevance uses the test half. Performance uses all queries. The table shows medians with the selected settings.
+
+| Corpus | nDCG@10 | QPS | p99 (ms) | Import (s) | Peak import RSS (MiB) | Peak search RSS (MiB) |
+|---|---|---|---|---|---|---|
+| SciFact | 0.4815 → 0.5029 | 4,636 → 12,964 | 7.31 → 3.61 | 1.53 → 1.53 | 773 → 1,789 | 353 → 310 |
+| NFCorpus | 0.2802 → 0.2847 | 6,942 → 17,195 | 5.98 → 2.94 | 1.53 → 1.53 | 983 → 1,623 | 328 → 337 |
+| FiQA | 0.1326 → 0.1326 | 1,543 → 3,194 | 31.09 → 21.44 | 7.68 → 7.70 | 1,486 → 2,621 | 867 → 653 |
+| Amazon ESCI | 0.3387 → 0.3397 | 554 → 965 | 65.86 → 35.10 | 76.36 → 68.28 | 5,266 → 6,055 | 4,684 → 4,091 |
+
+On FiQA the rankings were identical across engines and repetitions. On ESCI, a follow-up run returning only the typo thresholds to 5 and 9 scored 0.3490 → 0.3530 at 1,229 → 2,045 QPS. This exploratory comparison used the same test queries after the main run.
+
+**Limits**
+
+One machine, no CPU pinning. Keyword search only. The 50 ms RSS samples include resident file mappings. The ESCI import ranges overlap (75.43–84.88 s and 67.60–77.92 s). The extra ESCI variant ran once per engine. No statistical significance claim for relevance.

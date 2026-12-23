@@ -59,6 +59,8 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 51 | Query embedding cache | 2026-12-19 | API, request count | Three texts repeated five times needed 15 calls with caching off, 3 with 16 entries. Simultaneous misses made 8 calls for 8 requests. | Existing option, local mock | [Vectors](Tests-Vector-search#check-the-existing-query-embedding-cache) |
 | 52 | Product code filters with many distinct values | 2026-12-19 | Speed, correctness | All 2,048 timed answers agreed with the expected IDs. At 500,000 codes, prefix median 157 µs and substring 7,765 µs. | Existing filters, local check | [Search](Tests-Search-and-relevance#11-product-code-filters-with-many-distinct-values) |
 | 53 | Pinning with distinct groups | 2026-12-19 | API, correctness | Both normally skipped tests failed when explicitly selected. A local three-offer example returned the same product on two pages. | Existing behavior, unresolved | [Search](Tests-Search-and-relevance#12-check-pinned-results-against-distinct-groups) |
+| 54 | IRBench keyword tuning | 2026-12-23 | Speed, relevance | LIRA throughput 1.74–2.80× Meilisearch across four corpora. Identical FiQA rankings. | Measured on main 342f71730 | [Search](Tests-Search-and-relevance#13-irbench-with-independently-tuned-keyword-search) |
+| 55 | FiQA indexing memory | 2026-12-23 | Speed, memory | Six options and 4 GiB budget reduced median LIRA import time from 7.37 to 4.97 s and RSS from 2,637 to 1,509 MiB. | Main 342f71730, experimental options | [Indexing](Tests-Indexing#23-fiqa-import-memory-and-throughput) |
 
 ## Where the tests ran
 

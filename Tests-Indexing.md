@@ -18,6 +18,7 @@
 | Reuse unchanged dictionaries during document updates | 2026-12-18 | At 400k background rows, existing-word title edits became searchable in 85.4 → 25.4 ms and metadata in 82.3 → 20.8 ms. With five writes/s, search p95 was 0.94 → 1.59 ms at 800 reads/s and 0.80 → 0.76 ms at 3,200 reads/s | Merged, [#66](https://github.com/qdequele/LIRA/pull/66) |
 | Assign document IDs only when needed and buffer small prefix updates | 2026-12-18 | At 800 reads/s with 1.1 million background documents, main → first patch → revision took 160.3 → 31.3 → 22.6 ms to the first correct search result after a title edit. | Merged, [#66](https://github.com/qdequele/LIRA/pull/66) |
 | Twenty indexes under sustained writes | 2026-12-10 | At 5,000 documents/s, the median wait for a marker by ID was 14.1, 2.1 and 1.1 s at batch limits of 1, 4 and 20. At 20,000 documents/s, 4 beat 20. | Earlier [measurement](https://github.com/qdequele/LIRA/commit/21367fd91), code merged in [#51](https://github.com/qdequele/LIRA/pull/51) |
+| FiQA import memory | 2026-12-23 | LIRA default → six options and 4 GiB budget, 7.37 → 4.97 s and 2,637 → 1,509 MiB. | Main, experimental options |
 | Import optimizations on a changing product catalog | 2026-12-19 | All 13 WANDS runs agreed on fetched documents and search results after each stage. Median import was 4.05 → 3.20 s with four options. Ranges overlapped. | Existing options, local check |
 | Document metadata and task completion | 2026-12-19 | Dates stayed user supplied. The task stream returned an extra UID. | Observed on a local build |
 | Automatic batching and concurrent index batches | 2026-12-19 | All 2,700 additions appeared in search. One index took 1,476 ms for 100 separate requests and 30 ms for one bulk request. | Existing behavior, local check |
@@ -1110,3 +1111,45 @@ All 900 single-index additions and 1,800 multi-index additions across 27 runs we
 ### Limits
 
 Observed search times include polling and contention with the reader. A pass over 20 stores took up to 117 ms. Small differences between limits are inconclusive. The tests used tiny additions and short bursts. They did not exercise cancellations, long backlogs, larger indexes, memory limits or crashes. The comparison with a single request assumes all 100 documents are available immediately. It does not measure a timed buffer or isolate the cost of file creation, durability or HTTP.
+
+## 23. FiQA import memory and throughput
+
+**What**
+
+Measure import memory and time on 57,638 FiQA documents with the two engines in [the keyword comparison](Tests-Search-and-relevance#13-irbench-with-independently-tuned-keyword-search).
+
+**Why**
+
+The main run showed a higher peak RSS for LIRA during import. Separate anonymous and file-backed resident memory and vary the indexing budget, worker count and experimental options.
+
+**Result**
+
+On 2026-12-23, on the same c7i.4xlarge, three runs per configuration started from an empty index. Both engines used the same English stop words and frequency matching. Each import used batches of up to 20,000 documents. Time runs from the first enqueue to the last task finishing. Read Linux process status every 20 ms during indexing. Each column gives the median of three samples, taking the anonymous and file components at the time of each run's highest sampled RSS.
+
+| Engine | Options | Seconds | Peak RSS (MiB) | Anonymous (MiB) | File (MiB) |
+|---|---|---:|---:|---:|---:|
+| lira | fast | 5.14 | 2603 | 2469 | 134 |
+| lira | fast16 | 4.99 | 2588 | 2455 | 133 |
+| lira | fast16_4GiB | 5.03 | 2574 | 2441 | 133 |
+| lira | fast4GiB | 4.97 | 1509 | 1376 | 133 |
+| lira | memory4 | 7.27 | 1607 | 1445 | 163 |
+| lira | standard | 7.37 | 2637 | 2476 | 161 |
+| lira | threads16 | 7.25 | 2667 | 2506 | 161 |
+| lira | threads4 | 8.47 | 2492 | 2334 | 160 |
+| meili | memory4 | 7.34 | 1087 | 926 | 160 |
+| meili | standard | 7.35 | 1550 | 1392 | 159 |
+| meili | threads16 | 7.30 | 1844 | 1797 | 46 |
+| meili | threads16_4GiB | 7.28 | 1900 | 1853 | 46 |
+| meili | threads4 | 8.80 | 1181 | 1094 | 88 |
+
+All 39 imports produced identical top-100 rankings on the 648 queries. The largest observed reduction for LIRA came from lowering the indexing memory budget with the default thread count. Its median file-backed component stayed near 160 MiB while anonymous memory fell from 2,476 to 1,445 MiB.
+
+`memory4` and the suffix `4GiB` use `--max-indexing-memory 4GiB`. The thread count is the default unless the name indicates 4 or 16. The fast group uses these options together.
+
+```
+--experimental-parallel-cache-freeze --experimental-word-pair-ids --experimental-numeric-cache-keys --experimental-ordered-index-writes --experimental-writer-leaf-finger --experimental-ordered-document-writes
+```
+
+**Limits**
+
+One corpus and one machine. Anonymous memory does not identify a particular allocator or code path. These measurements do not separate the six options or establish performance during concurrent searches.
