@@ -15,6 +15,13 @@
 | Product code filters with many distinct values | 2026-12-19 | 2,048 timed searches returned the expected IDs. With 500,000 codes, median prefix 157 µs and substring 7,765 µs. |
 | Pinning with distinct groups | 2026-12-19 | Both normally skipped tests failed when selected. The local and federated cases included duplicate groups. |
 | IRBench keyword tuning | 2026-12-23 | Across four corpora, LIRA served 1.74 to 2.80 times the throughput of Meilisearch with independently tuned settings. |
+| [Irregular word forms](#14-irregular-word-forms) | 2026-12-23 | Variant generation cost +0.97% on WANDS and +1.07% on CQADupStack. |
+| [Where BM25F enters the ranking](#15-where-bm25f-enters-the-ranking) | 2026-12-23 | Mean nDCG@10 was 0.3193 for LIRA, 0.3200 with a final tie-break, 0.3726 after reranking 100 hits and 0.4195 for full-corpus BM25F. |
+| [Candidate selection and grading](#16-candidate-selection-and-grading) | 2026-12-23/24 | Of 878 relevant pairs in the BM25F top 10 missing from the LIRA top 100, 648 remained absent in a restricted search. |
+| [Typo contributions in the first model](#17-typo-contributions-in-the-first-model) | 2026-12-24 | On 235 WANDS typos, mean nDCG@10 rose from 0.6191 to 0.6676. Positive first hits fell from 182 to 181. |
+| [Three components of relevance](#18-three-components-of-relevance) | 2026-12-24 | Adding the semantic component increased nDCG@10 by 0.0184 and 0.0207 on two sets of 1,493 queries. |
+| [Lexical retrieval on eight datasets](#19-lexical-retrieval-on-eight-datasets) | 2026-12-24 | Four-task nDCG@10 was 0.2659 default, 0.3193 configured, 0.4054 BM25, 0.4195 BM25F and 0.4191 Text + Statistics. |
+| [Inferred category boosts and filters](#20-inferred-category-boosts-and-filters) | 2026-12-24 | On 240 WANDS queries, nDCG@10 was 0.7376 at baseline, 0.6575 with a hard filter, 0.7473 with a vector boost and 0.7554 with a lexical boost. |
 
 Vector search is on [Tests: vector search](Tests-Vector-search). Historical tests for `byPosition` are on [Tests: indexing](Tests-Indexing).
 
@@ -538,3 +545,143 @@ On FiQA the rankings were identical across engines and repetitions. On ESCI, a f
 **Limits**
 
 One machine, no CPU pinning. Keyword search only. The 50 ms RSS samples include resident file mappings. The ESCI import ranges overlap (75.43–84.88 s and 67.60–77.92 s). The extra ESCI variant ran once per engine. No statistical significance claim for relevance.
+
+## 14. Irregular word forms
+
+2026-12-23 · Microbenchmark · [Full study in French](V2-Formes-irregulieres) · [Measurements](https://raw.githubusercontent.com/wiki/qdequele/LIRA/artifacts/relevance/2026-12-24/01-formes-irregulieres/synthese.csv) · [Reproduction](V2-Reproduction#essai-01)
+
+**What**
+
+Compare an exact-form lookup for 64 hand-picked irregular English pairs with Snowball alone and with links stored under a shared stem.
+
+**Why**
+
+An irregular plural may have a different stem. Storing all variants under one root can connect unrelated words.
+
+**Result**
+
+Variant generation cost +0.97% on WANDS and +1.07% on CQADupStack. On a shared Apple M6, ran a single-threaded Rust program three times, with 18 measured rounds per segment and run. The median paired overhead of direct links across all query terms was 5.12 ns per occurrence on WANDS and 6.75 ns on CQADupStack. On affected terms alone it was 78.05 ns and 92.91 ns. Shared roots introduced spurious matches such as `these` with `thesis`.
+
+**Limits**
+
+Only 13 of 1,553 and 112 of 12,236 occurrences gained variants. This isolates in-memory variant generation. End-to-end latency and relevance remain unmeasured.
+
+## 15. Where BM25F enters the ranking
+
+2026-12-23 · LIRA and offline scoring · [Full study in French](V2-BM25) · [Measurements](https://raw.githubusercontent.com/wiki/qdequele/LIRA/artifacts/relevance/2026-12-24/02-tf-idf-bm25/results/mesures.csv) · [Reproduction](V2-Reproduction#essai-02)
+
+**What**
+
+Run the LIRA server on the four IRBench tasks. Compare IDF, TF-IDF, BM25 and BM25F at several stages of candidate selection and ranking.
+
+**Why**
+
+A final rule can only separate remaining ties. It cannot retrieve a document outside the original candidate set.
+
+**Result**
+
+Mean nDCG@10 was 0.3193 for LIRA, 0.3200 with a final tie-break, 0.3726 after reranking 100 hits and 0.4195 for full-corpus BM25F. On a local LIRA 1.60.0 build based on `41077f6b5` with working-tree changes, evaluated 1,493 original test queries over 380,642 documents. The combined score for two independent top-100 lists was 0.3936. A final BM25F tie-break left nDCG@10 unchanged on 1,426 queries.
+
+**Limits**
+
+The aggregate weights queries equally. CQADupStack accounts for 873 queries. Statistical scores were calculated offline. No production speed or storage results follow from these scores.
+
+## 16. Candidate selection and grading
+
+2026-12-23 and 2026-12-24 · Diagnostic · [Full study in French](V2-Diagnostic) · [Measurements](https://raw.githubusercontent.com/wiki/qdequele/LIRA/artifacts/relevance/2026-12-24/03-diagnostic/results/eligibilite.csv) · [Reproduction](V2-Reproduction#essai-03)
+
+**What**
+
+Requery LIRA with an ID filter over the union of the two top-100 lists. Compare graded relevance with exact-only judgments on catalogs.
+
+**Why**
+
+Separate candidate selection from ranking and the effect of awarding credit to substitutes.
+
+**Result**
+
+Of 878 relevant pairs in the BM25F top 10 missing from the LIRA top 100, 648 remained absent in a restricted search. On the four IRBench tasks, empty-query controls returned all authorized IDs. With the original query, 454 WANDS, 99 CQADupStack, 35 LoTTE and 60 TREC-COVID pairs remained absent. In the other direction, the BM25F top 100 missed 273 positive pairs from the LIRA top 10. On WANDS, 53 of the 240 queries had no exact match in the judgments and explained 58% of the average BM25F gain over LIRA.
+
+**Limits**
+
+The filter check does not identify a single cause for all missing pairs. The report also includes controls on Amazon ESCI and three BEIR collections. Incomplete judgments can change the conclusions.
+
+## 17. Typo contributions in the first model
+
+2026-12-24 · Superseded model · [Full study in French](V2-Premier-modele) · [Measurements](https://raw.githubusercontent.com/wiki/qdequele/LIRA/artifacts/relevance/2026-12-24/04-premier-modele/verification.csv) · [Reproduction](V2-Reproduction#essai-04)
+
+**What**
+
+Allow a one-edit variant of a missing English word of at least five letters to contribute to the statistical score at weight 0.80.
+
+**Why**
+
+A document retrieved through a spelling correction could receive zero statistical credit for that term.
+
+**Result**
+
+On 235 WANDS typos, mean nDCG@10 rose from 0.6191 to 0.6676. Positive first hits fell from 182 to 181. Verified all 712 prior scores on 240 originals, 235 synthetic typos and 237 synthetic prefixes. The typo subset had 65 gains, 147 ties and 23 losses. The paired 95% bootstrap interval for the mean change was +0.0245 to +0.0736. The intervals for the other subsets included zero.
+
+**Limits**
+
+The test reused WANDS after inspecting failures. This early simulation included a historical LIRA rank bonus. The later three-component model omits that bonus.
+
+## 18. Three components of relevance
+
+2026-12-24 · Offline simulation · [Full study in French](V2-Trois-signaux) · [Measurements](https://raw.githubusercontent.com/wiki/qdequele/LIRA/artifacts/relevance/2026-12-24/05-trois-signaux/mesures.csv) · [Reproduction](V2-Reproduction#essai-05)
+
+**What**
+
+Keep text and BM25F weights at 3 and 5, then change the semantic weight from 0 to 2. Use cosine similarity with BGE-small-en-v1.5 and score documents without a historical LIRA rank bonus.
+
+**Why**
+
+Measure what the semantic signal adds to the same lexical score.
+
+**Result**
+
+Adding the semantic component increased nDCG@10 by 0.0184 and 0.0207 on two sets of 1,493 queries. On the first four-corpus split, nDCG@10 went from 0.4191 to 0.4375. A stratified paired bootstrap with 10,000 resamples gave a 95% interval of +0.0149 to +0.0220. On the other split, it went from 0.4273 to 0.4480, with an interval of +0.0174 to +0.0242.
+
+**Limits**
+
+Known English datasets and one embedding model. The exact weights are examples. Candidate depth, score calibration and latency need native evaluation.
+
+## 19. Lexical retrieval on eight datasets
+
+2026-12-24 · Meilisearch CE 1.60.2 and simulations · [Full study in French](V2-Sans-vecteurs) · [Measurements](https://raw.githubusercontent.com/wiki/qdequele/LIRA/artifacts/relevance/2026-12-24/06-sans-vecteurs/comparaison.csv) · [Reproduction](V2-Reproduction#essai-06)
+
+**What**
+
+Compare the official Meilisearch CE 1.60.2 server using two settings profiles with BM25, BM25F and a combination of coverage, ordered adjacent pairs and BM25F.
+
+**Why**
+
+Isolate the value of field weighting and the text score without embeddings.
+
+**Result**
+
+Four-task nDCG@10 was 0.2659 default, 0.3193 configured, 0.4054 BM25, 0.4195 BM25F and 0.4191 Text + Statistics. The eight test sets contain 4,764 queries. On the 1,493-query IRBench subset, the 95% interval for Text + Statistics minus BM25F was −0.0054 to +0.0047. On 237 additional synthetic WANDS prefixes the configured server scored 0.5709 against 0.4475 for the combination.
+
+**Limits**
+
+Only the first two methods ran on the server. The text simulation has no live prefix or typo expansion. The four-task mean does not include Amazon ESCI, SciFact, NFCorpus or FiQA.
+
+## 20. Inferred category boosts and filters
+
+2026-12-24 · Exploratory simulation · [Full study in French](V2-Categories) · [Measurements](https://raw.githubusercontent.com/wiki/qdequele/LIRA/artifacts/relevance/2026-12-24/07-categories/scores.csv) · [Reproduction](V2-Reproduction#essai-07)
+
+**What**
+
+Predict a product class using normalized class centroids or the most frequent class in the top ten lexical results. Compare a mandatory vector-predicted class with 10% score boosts.
+
+**Why**
+
+An inferred class may be wrong. Measure how often requiring it removes every known exact match.
+
+**Result**
+
+On 240 WANDS queries, nDCG@10 was 0.7376 at baseline, 0.6575 with a hard filter, 0.7473 with a vector boost and 0.7554 with a lexical boost. On 42,994 WANDS products and 601 classes, 48 of the 187 test queries with an exact match had none in the vector-predicted class. The hard filter increased empty results from one to eight. On the other 239 queries the two boosts reversed order, scoring 0.7321 for vectors and 0.7285 for lexical voting.
+
+**Limits**
+
+One catalog, one category field and one boost magnitude. The experiment keeps explicit filters mandatory. No conclusion on the faster predictor or the best approach for other catalogs.

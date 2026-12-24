@@ -1,0 +1,9 @@
+corpus,scope,n,pairs,filtered,queries_with,excluded,all_excluded,missing_lira,order_change,positive_l_outside,positive_l_only,lira_zero,rescue,rescue10,rescue10_filter
+wands,all,240,598,454,115,74,71,0,1,222,68,17,14,12,12
+wands,stable,239,594,454,114,74,71,0,0,217,67,17,14,12,12
+cqadupstack,all,873,113,99,92,78,78,0,0,13,12,490,187,81,68
+cqadupstack,stable,873,113,99,92,78,78,0,0,13,12,490,187,81,68
+lotte-lifestyle,all,330,58,35,45,27,27,0,0,4,4,83,61,28,19
+lotte-lifestyle,stable,330,58,35,45,27,27,0,0,4,4,83,61,28,19
+trec-covid-abstracts,all,50,109,60,27,13,9,0,2,34,11,4,4,4,4
+trec-covid-abstracts,stable,48,108,60,26,13,9,0,0,31,10,4,4,4,4

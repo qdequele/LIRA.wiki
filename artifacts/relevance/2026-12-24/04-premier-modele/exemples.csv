@@ -1,0 +1,23 @@
+qid,query,options,document,grade,native,no_add,with_add,base,add,normalized,rank_bonus,pair_bonus,total
+20,foutains with brick look,{'foutains': ['fountains']},14436,2,1,,59,2.042839,5.405826,0.480878,0.1,0.0,0.580878
+20,foutains with brick look,{'foutains': ['fountains']},17963,2,2,41,1,8.799011,6.690697,1.0,0.085714,0.0,1.085714
+20,foutains with brick look,{'foutains': ['fountains']},17206,,26,1,2,12.514609,0.0,0.807931,0.019355,0.1,0.927285
+20,foutains with brick look,{'foutains': ['fountains']},12296,0,19,2,4,12.180927,0.0,0.786388,0.025,0.1,0.911388
+122,king size bed,{},8097,2,1,1,1,14.687801,0.0,0.990806,0.1,0.05,1.140806
+122,king size bed,{},16775,2,2,10,10,12.708918,0.0,0.857315,0.085714,0.05,0.993029
+122,king size bed,{},9203,2,14,2,2,14.279408,0.0,0.963256,0.031579,0.1,1.094835
+165-prefix,kitchen storage she,{},41714,2,1,1,1,8.325008,0.0,0.952628,0.1,0.05,1.102628
+165-prefix,kitchen storage she,{},9233,2,2,6,6,7.641749,0.0,0.874443,0.085714,0.05,1.010157
+165-prefix,kitchen storage she,{},6087,2,5,2,2,8.679755,0.0,0.993222,0.06,0.0,1.053222
+171,nectar queen mattress,{},233,,1,,,3.298562,0.0,0.292696,0.1,0.0,0.392696
+171,nectar queen mattress,{},18303,,2,,,0.0,0.0,0.0,0.085714,0.0,0.085714
+171,nectar queen mattress,{},33297,1,,1,1,11.269571,0.0,1.0,0.0,0.0,1.0
+171,nectar queen mattress,{},36899,1,,2,2,11.11417,0.0,0.986211,0.0,0.0,0.986211
+215,king adjustable bed including mattress,{},35645,1,1,3,3,16.11856,0.0,0.861369,0.1,0.025,0.986369
+215,king adjustable bed including mattress,{},12416,2,2,2,2,16.750442,0.0,0.895137,0.085714,0.025,1.005851
+215,king adjustable bed including mattress,{},12413,2,3,1,1,18.712721,0.0,1.0,0.075,0.025,1.1
+215,king adjustable bed including mattress,{},23481,2,,4,4,17.575714,0.0,0.939239,0.0,0.025,0.964239
+389,brush nickel faucet bathroom,{},42455,,1,5,5,14.36162,0.0,0.724386,0.1,0.033333,0.85772
+389,brush nickel faucet bathroom,{},42457,,2,6,6,14.351435,0.0,0.723873,0.085714,0.033333,0.84292
+389,brush nickel faucet bathroom,{},21822,2,5,1,1,19.82591,0.0,1.0,0.06,0.033333,1.093333
+389,brush nickel faucet bathroom,{},21827,2,6,2,2,18.792342,0.0,0.947868,0.054545,0.033333,1.035747

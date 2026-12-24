@@ -1,0 +1,9 @@
+wands fresh vs reset True
+wands requests 3564 positive judgments 3557 native test 240
+cqadupstack fresh vs reset True
+cqadupstack requests 12118 positive judgments 12118 native test 873
+lotte-lifestyle fresh vs reset True
+lotte-lifestyle requests 4617 positive judgments 4617 native test 330
+trec-covid-abstracts fresh vs reset True
+trec-covid-abstracts requests 300 positive judgments 300 native test 50
+All checks passed

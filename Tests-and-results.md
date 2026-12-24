@@ -2,6 +2,8 @@
 
 Every test and measurement recorded for LIRA, with where its result is. Rows 1 to 38 reflect the state on 2026-12-14 at `c316e9b26`. Rows 39 to 43 were measured on 2026-12-18 using a local branch based on LIRA `main` commit `cd392a58c`. Rows 44 to 49 and 51 to 53 were checked on 2026-12-19 on a local branch based on `41077f6b5`. Row 50 restores a measurement from 2026-12-10. Merge statuses were checked through `486e84758`.
 
+Rows 58–64 cover the [V2 relevance studies](V2-Pertinence). These are measurements of prototypes, simulations and reference servers. Proposed API settings are tracked in the separate [design review](Meilisearch-V2).
+
 The rule of `CHANGES.md` applies here too: a result is on these pages only when it was measured, with its date and its method. What is not measured is listed at the end.
 
 | # | Test | Date | Kind | Result | Status | Page |
@@ -63,11 +65,19 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 55 | FiQA indexing memory | 2026-12-23 | Speed, memory | Six options and 4 GiB budget reduced median LIRA import time from 7.37 to 4.97 s and RSS from 2,637 to 1,509 MiB. | Main 342f71730, experimental options | [Indexing](Tests-Indexing#23-fiqa-import-memory-and-throughput) |
 | 56 | Split the extraction budget on AWS | 2026-12-24 | Memory, speed, relevance | Lower peak import RSS on four corpora. All 96 ranking digests matched their references. | Main adbfd4a3f, opt-in | [Indexing](Tests-Indexing#24-split-the-extraction-budget-on-aws) |
 | 57 | Default split extraction budget | 2026-12-24 | Build, correctness | Both server editions select the feature. All 14 targeted tests passed. | Open, [#71](https://github.com/qdequele/LIRA/pull/71) | [Indexing](Tests-Indexing#default-feature-check) |
+| 58 | Irregular word forms | 2026-12-23 | CPU time | Variant generation cost +0.97% on WANDS and +1.07% on CQADupStack. | Microbenchmark | [Search](Tests-Search-and-relevance#14-irregular-word-forms) · [FR](V2-Formes-irregulieres) |
+| 59 | Where BM25F enters the ranking | 2026-12-23 | Relevance | Mean nDCG@10 was 0.3193 for LIRA, 0.3200 with a final tie-break, 0.3726 after reranking 100 hits and 0.4195 for full-corpus BM25F. | LIRA and offline scoring | [Search](Tests-Search-and-relevance#15-where-bm25f-enters-the-ranking) · [FR](V2-BM25) |
+| 60 | Candidate selection and grading | 2026-12-23/24 | Relevance | Of 878 relevant pairs in the BM25F top 10 missing from the LIRA top 100, 648 remained absent in a restricted search. | Diagnostic | [Search](Tests-Search-and-relevance#16-candidate-selection-and-grading) · [FR](V2-Diagnostic) |
+| 61 | Typo contributions in the first model | 2026-12-24 | Relevance | On 235 WANDS typos, mean nDCG@10 rose from 0.6191 to 0.6676. Positive first hits fell from 182 to 181. | Superseded model | [Search](Tests-Search-and-relevance#17-typo-contributions-in-the-first-model) · [FR](V2-Premier-modele) |
+| 62 | Three components of relevance | 2026-12-24 | Relevance | Adding the semantic component increased nDCG@10 by 0.0184 and 0.0207 on two sets of 1,493 queries. | Offline simulation | [Search](Tests-Search-and-relevance#18-three-components-of-relevance) · [FR](V2-Trois-signaux) |
+| 63 | Lexical retrieval on eight datasets | 2026-12-24 | Relevance | Four-task nDCG@10 was 0.2659 default, 0.3193 configured, 0.4054 BM25, 0.4195 BM25F and 0.4191 Text + Statistics. | Meilisearch CE 1.60.2 and simulations | [Search](Tests-Search-and-relevance#19-lexical-retrieval-on-eight-datasets) · [FR](V2-Sans-vecteurs) |
+| 64 | Inferred category boosts and filters | 2026-12-24 | Relevance | On 240 WANDS queries, nDCG@10 was 0.7376 at baseline, 0.6575 with a hard filter, 0.7473 with a vector boost and 0.7554 with a lexical boost. | Exploratory simulation | [Search](Tests-Search-and-relevance#20-inferred-category-boosts-and-filters) · [FR](V2-Categories) |
 
 ## Where the tests ran
 
 | Machine | Used for |
 |---|---|
+| Local Apple Silicon and offline evaluation | Rows 58–64. See each report for the environment and inputs. Only row 58 measures operation time. |
 | 12-core Apple Silicon Mac, 32 GiB RAM | Rows 45 to 49 and 51 to 53, local HTTP tests. Four indexing threads for the release benchmarks |
 | 12-core Apple Silicon Mac, 32 GiB RAM, macOS 27.3 | Rows 39 to 43. Same host for client and server, four indexing threads |
 | MacBook, Apple Silicon, 12 cores, macOS | Rows 1 to 3, 7 to 11, 15, 16, 20, 25 to 27, 30 to 32, 34 to 36 and 44. For rows 8 to 10, 25 to 27, 30 to 32 and 34 to 36 the machine was not idle |
@@ -82,6 +92,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 
 ## Datasets
 
+- **V2 relevance studies** (58–64). WANDS, CQADupStack, LoTTE Lifestyle and TREC-COVID Abstracts form the four-task comparison. Additional collections include Amazon ESCI US, SciFact, NFCorpus and FiQA. [Samples by experiment](V2-Pertinence) · [Reproduction files](V2-Reproduction)
 - **WANDS** (42,994 products) in rows 45 and 46. Row 49 used 1,000 WANDS documents per index and synthetic additions. Rows 47, 48 and 51 to 53 used synthetic documents. Row 50 divided TREC-COVID across 20 indexes.
 - **Deterministic synthetic documents** for rows 39 to 43. Search used 80,000 titles of 32 words each. Point updates used 400,000 background titles and tags plus control documents. Row 41 also varies index size and uses two signed tenant restrictions.
 - **Movies** in rows 40, 41 and 43. The file referenced by `workloads/movies.json` has 31,968 rows and 31,944 distinct IDs. Eight queries come from `workloads/search/movies.json` and `workloads/search/filterable-movies.json`.
@@ -95,6 +106,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 
 ## Not measured yet
 
+- Native server latency, indexing cost and memory for the proposed V2 scoring and category inference in rows 58–64. Validate live prefixes, French relevance and transfer to other catalogs.
 - The equality-only facet options (row 34) on a dataset with many distinct numbers, on updates, deletions and settings changes, and on a server.
 - LIRA against Meilisearch with vectors, filters or facets, with updates and deletions, and on an index larger than memory. Row 22 measures keyword search after one import.
 - Why LIRA main uses more memory than Meilisearch in row 22.
@@ -125,3 +137,5 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 ## Adding a result
 
 Add the entry to `CHANGES.md` in the pull request, with the date and the method, then copy it to the page of its area and add a row to the table above.
+
+For offline V2 studies, link the dated protocol, results and limits from the relevant test page. Update the [review](Meilisearch-V2) and [journal](V2-Journal) when a finding changes the proposed design. Keep a record of failed or superseded experiments.

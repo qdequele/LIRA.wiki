@@ -1,0 +1,7 @@
+dataset,segment,base_ns,word_ns,alias_ns,paired_delta_ns,paired_delta_percent,paired_alias_percent
+wands,query,531.46,536.53,532.27,5.12,0.97,0.17
+wands,affected,441.62,519.89,489.61,78.05,17.84,10.82
+wands,unaffected,532.18,537.77,534.17,1.77,0.34,0.10
+cqadupstack,query,633.02,639.95,635.86,6.75,1.07,0.24
+cqadupstack,affected,468.10,562.44,530.29,92.91,19.92,13.19
+cqadupstack,unaffected,633.43,639.21,635.56,4.56,0.72,0.38

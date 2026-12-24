@@ -1,0 +1,4 @@
+method,exact,partial,irrelevant,unjudged,empty,top10_unjudged,top10_shown
+lira,125,65,8,42,0,718,2316
+bm25f,122,73,15,29,1,327,2386
+bonus,130,71,12,27,0,318,2392

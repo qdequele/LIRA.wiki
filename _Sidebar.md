@@ -1,5 +1,12 @@
 **[Home](Home)**
 
+**Meilisearch V2 · FR**
+
+- [Revue V2](Meilisearch-V2)
+- [Journal](V2-Journal)
+- [Pertinence](V2-Pertinence)
+- [Reproduction](V2-Reproduction)
+
 **Tests**
 
 - [All tests](Tests-and-results)
