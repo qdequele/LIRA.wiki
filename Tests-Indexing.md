@@ -19,6 +19,7 @@
 | Assign document IDs only when needed and buffer small prefix updates | 2026-12-18 | At 800 reads/s with 1.1 million background documents, main → first patch → revision took 160.3 → 31.3 → 22.6 ms to the first correct search result after a title edit. | Merged, [#66](https://github.com/qdequele/LIRA/pull/66) |
 | Twenty indexes under sustained writes | 2026-12-10 | At 5,000 documents/s, the median wait for a marker by ID was 14.1, 2.1 and 1.1 s at batch limits of 1, 4 and 20. At 20,000 documents/s, 4 beat 20. | Earlier [measurement](https://github.com/qdequele/LIRA/commit/21367fd91), code merged in [#51](https://github.com/qdequele/LIRA/pull/51) |
 | FiQA import memory | 2026-12-23 | LIRA default → six options and 4 GiB budget, 7.37 → 4.97 s and 2,637 → 1,509 MiB. | Main, experimental options |
+| Split the extraction budget on AWS | 2026-12-24 | Peak import RSS fell by 33–42% on FiQA, SciFact and NFCorpus, and 4% on ESCI. | Main, opt-in |
 | Import optimizations on a changing product catalog | 2026-12-19 | All 13 WANDS runs agreed on fetched documents and search results after each stage. Median import was 4.05 → 3.20 s with four options. Ranges overlapped. | Existing options, local check |
 | Document metadata and task completion | 2026-12-19 | Dates stayed user supplied. The task stream returned an extra UID. | Observed on a local build |
 | Automatic batching and concurrent index batches | 2026-12-19 | All 2,700 additions appeared in search. One index took 1,476 ms for 100 separate requests and 30 ms for one bulk request. | Existing behavior, local check |
@@ -1153,3 +1154,34 @@ All 39 imports produced identical top-100 rankings on the 648 queries. The large
 **Limits**
 
 One corpus and one machine. Anonymous memory does not identify a particular allocator or code path. These measurements do not separate the six options or establish performance during concurrent searches.
+
+## 24. Split the extraction budget on AWS
+
+**What**
+
+Compare LIRA `adbfd4a3f` with and without the Cargo feature `milli/split-extraction-budget` and Meilisearch 1.60.0 at `94a613c79`. All three builds used release mode, locked dependencies and no default features. To activate the feature, use `cargo build --release --locked -p meilisearch -p milli --bin meilisearch --no-default-features --features milli/split-extraction-budget`.
+
+**Why**
+
+The opt-in change shares a spill threshold between the two caches. Check how it affects resident memory, import time and rankings on Linux.
+
+**Result**
+
+On 2026-12-23 and 2026-12-24 UTC, IRBench lab `906d652` ran on AWS c7i.4xlarge with gp3 in Ireland. ESCI ran on a second instance of the same type with identical binary hashes. Each result is a median of three fresh imports, rotating engine order. Server time spans the first enqueue through the last task completion.
+
+In 60 standalone FiQA imports sampled every 10 ms, the launch defaults gave 2,638 → 1,604 MiB peak RSS and 7.463 → 7.446 s without → with the feature. Anonymous memory at peak fell from 2,478 to 1,441 MiB. Both processes used about 338 MiB one second after completion. With eight indexing threads, 4 GiB indexing budget and the six options in section 23, the same comparison gave 1,509 → 1,011 MiB and 5.090 → 5.114 s.
+
+The 36 full runs used eight threads and a 4 GiB indexing budget for all three binaries. Both LIRA builds enabled the six options in section 23. Search settings followed [the previous comparison](Tests-Search-and-relevance#13-irbench-with-independently-tuned-keyword-search), using the standard 5 and 9 typo thresholds on ESCI. RSS was sampled every 50 ms. Values below are Meilisearch / LIRA / LIRA with split budget.
+
+| Corpus | Peak import RSS (MiB) | Server time (s) | QPS | Test nDCG@10 |
+|---|---|---|---|---|
+| FiQA | 1,093 / 1,502 / 1,008 | 7.758 / 5.098 / 5.076 | 1,419 / 2,952 / 2,950 | 0.1326 / 0.1326 / 0.1326 |
+| SciFact | 759 / 1,199 / 695 | 1.308 / 0.762 / 0.743 | 4,309 / 12,212 / 12,170 | 0.4815 / 0.5029 / 0.5029 |
+| NFCorpus | 977 / 1,080 / 673 | 1.151 / 0.693 / 0.647 | 6,386 / 16,202 / 16,212 | 0.2802 / 0.2847 / 0.2847 |
+| ESCI | 4,568 / 5,013 / 4,814 | 70.293 / 57.917 / 57.870 | 1,312 / 2,271 / 2,273 | 0.3490 / 0.3530 / 0.3530 |
+
+All 96 ordered top-100 ranking digests matched their respective prior reference. There were no recorded search errors in the latency or throughput runs.
+
+**Limits**
+
+The comparison between the LIRA binaries isolates the feature. Differences from Meilisearch include other configuration and code changes. The 4 GiB setting is an indexing budget, not an RSS ceiling. On ESCI, splitting reduced peak RSS by only 4%. No concurrent updates or vector queries were tested.
