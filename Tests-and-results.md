@@ -72,11 +72,13 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 62 | Three components of relevance | 2026-12-24 | Relevance | Adding the semantic component increased nDCG@10 by 0.0184 and 0.0207 on two sets of 1,493 queries. | Offline simulation | [Search](Tests-Search-and-relevance#18-three-components-of-relevance) · [FR](V2-Trois-signaux) |
 | 63 | Lexical retrieval on eight datasets | 2026-12-24 | Relevance | Four-task nDCG@10 was 0.2659 default, 0.3193 configured, 0.4054 BM25, 0.4195 BM25F and 0.4191 Text + Statistics. | Meilisearch CE 1.60.2 and simulations | [Search](Tests-Search-and-relevance#19-lexical-retrieval-on-eight-datasets) · [FR](V2-Sans-vecteurs) |
 | 64 | Inferred category boosts and filters | 2026-12-24 | Relevance | On 240 WANDS queries, nDCG@10 was 0.7376 at baseline, 0.6575 with a hard filter, 0.7473 with a vector boost and 0.7554 with a lexical boost. | Exploratory simulation | [Search](Tests-Search-and-relevance#20-inferred-category-boosts-and-filters) · [FR](V2-Categories) |
+| 65 | Right-edge writes and key prefixes | 2026-12-24 | Speed, memory, relevance | FiQA import 9.179 → 8.027 s, addition 2.805 → 3.127 s. RSS +0.1% on import. Rankings unchanged. | Merged, [#70](https://github.com/qdequele/LIRA/pull/70) | [Storage](Tests-Storage#9-check-the-right-edge-on-writes-and-compare-long-key-prefixes) |
 
 ## Where the tests ran
 
 | Machine | Used for |
 |---|---|
+| Apple M6, 12 logical CPUs, 32 GiB RAM, macOS | Row 65, local HTTP tests with eight indexing threads and a 16 GiB budget on a shared machine |
 | Local Apple Silicon and offline evaluation | Rows 58–64. See each report for the environment and inputs. Only row 58 measures operation time. |
 | 12-core Apple Silicon Mac, 32 GiB RAM | Rows 45 to 49 and 51 to 53, local HTTP tests. Four indexing threads for the release benchmarks |
 | 12-core Apple Silicon Mac, 32 GiB RAM, macOS 27.3 | Rows 39 to 43. Same host for client and server, four indexing threads |

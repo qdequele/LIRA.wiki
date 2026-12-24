@@ -14,6 +14,7 @@ What was run to move LIRA from LMDB to [ZeroDB](https://github.com/qdequele/Zero
 | LIRA on ZeroDB against Meilisearch on LMDB | 2026-12-06 | Same rankings; indexing, latency, throughput, memory and disk within noise on four datasets |
 | Documents compressed with a zstd dictionary (`--experimental-documents-compression`) | 2026-12-13 | TREC-COVID: `documents` −65%, index file −14.4%; import +2%, search +5 to 11%; responses byte-identical |
 | Documents written in id order and appended (`--experimental-ordered-document-writes`) | 2026-12-14 | TREC-COVID: `documents` 354.4 → 283.2 MB (−20%), 88.1 MB with compression (−29%); index file −4.2%; import and update times unchanged; same documents |
+| Right-edge writes and key prefixes | 2026-12-24 | FiQA import 9.179 → 8.027 s, addition 2.805 → 3.127 s. Rankings unchanged. |
 
 ## 1. LIRA's test suites on ZeroDB
 
@@ -348,6 +349,63 @@ Measured on 2026-12-14 on a MacBook (Apple silicon, 12 cores), local and indicat
 - The first window holds one chunk per thread whatever the size of the documents.
 - `external-documents-ids` is still about 69% full.
 - Values between 2,031 and 4,096 bytes take a whole overflow page each. Packing them, or splitting dense on a plain put at the end of a leaf, is a change to ZeroDB's format or split rule and needs an ADR there; not attempted here.
+
+## 9. Check the right edge on writes and compare long key prefixes
+
+Merged on 2026-12-24 in [#70](https://github.com/qdequele/LIRA/pull/70) at `e3d4a5e71`.
+
+### What
+
+LIRA uses the core from ZeroDB `3e1a34bcb` in `external-crates/zerodb-core`.
+The root Cargo patch selects it for all storage consumers. The core enables
+`right-edge` and `key-prefix` by default, including in a server built with
+`--no-default-features`. The other ZeroDB crates keep their original Git pin.
+
+### Why
+
+An increasing run of keys can skip binary search when the final separator
+or leaf key determines the insertion path. For long byte keys, including
+word pairs, comparing the first eight bytes as big-endian integers can skip
+a full slice comparison. Equal prefixes still require comparing the tails.
+
+### Result
+
+On 2026-12-24, three rotating rounds per scenario on a shared Apple M6
+compared release builds of Meilisearch `94a613c79`, LIRA `e9d8a81a3` and
+the same LIRA with both changes. All used eight indexing threads, a 16 GiB
+budget, no server default features, the same allocation and RSS probe,
+and identical query and index settings per corpus. Times are medians from
+local HTTP submission through task completion, including all three
+successive batches for FiQA. The addition measures only the second of
+two interleaved halves of FiQA, adding 28,819 new documents.
+
+| Workload | Meilisearch | LIRA before | LIRA after |
+|---|---:|---:|---:|
+| FiQA, 57,638 documents | 9.803 s | 9.179 s | 8.027 s |
+| SciFact | 1.572 s | 1.457 s | 1.333 s |
+| NFCorpus | 1.729 s | 0.992 s | 1.049 s |
+| FiQA addition | 2.885 s | 2.805 s | 3.127 s |
+
+On the three-batch import, server CPU time fell from 20.86 to 20.05 s
+in LIRA, against 23.49 s in Meilisearch. Median sampled peak RSS was
+1,700.6 MiB before and 1,702.5 MiB after, against 1,256 MiB in Meilisearch.
+The warm pass over 648 FiQA queries took 2.538 s before and 2.482 s
+after, against 5.044 s in Meilisearch. Within each scenario the ordered
+top 100 document IDs matched across all runs and engines.
+
+### Verification
+
+On 2026-12-24 the vendored core passed 361 standalone tests including integration tests and a doctest. Its 246 unit tests also passed with both features disabled. All seven active checks on [PR #70](https://github.com/qdequele/LIRA/pull/70) passed.
+
+The HTTP benchmark used IRBench 906d652, title and text, frequency matching, English stop words on FiQA and SciFact, and no stemming. FiQA used batches of 20,000, 20,000 and 17,638 documents. The warm pass repeated each query sequentially after a first pass. RSS was sampled about every 10 ms. These measurements predate the change to the default extraction budget.
+
+### Limits
+
+The machine was busy. The original LIRA took 8.62 to 16.06 s for the
+three-batch import, so the elapsed-time differences need confirmation
+on an isolated host. The extra comparison can cost time on unordered writes.
+This experiment measures both changes together. Updating ZeroDB now requires
+rebasing the vendored core and keeping its standalone tests in sync.
 
 ## Not measured yet
 
