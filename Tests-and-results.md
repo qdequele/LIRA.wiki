@@ -62,6 +62,7 @@ The rule of `CHANGES.md` applies here too: a result is on these pages only when 
 | 54 | IRBench keyword tuning | 2026-12-23 | Speed, relevance | LIRA throughput 1.74–2.80× Meilisearch across four corpora. Identical FiQA rankings. | Measured on main 342f71730 | [Search](Tests-Search-and-relevance#13-irbench-with-independently-tuned-keyword-search) |
 | 55 | FiQA indexing memory | 2026-12-23 | Speed, memory | Six options and 4 GiB budget reduced median LIRA import time from 7.37 to 4.97 s and RSS from 2,637 to 1,509 MiB. | Main 342f71730, experimental options | [Indexing](Tests-Indexing#23-fiqa-import-memory-and-throughput) |
 | 56 | Split the extraction budget on AWS | 2026-12-24 | Memory, speed, relevance | Lower peak import RSS on four corpora. All 96 ranking digests matched their references. | Main adbfd4a3f, opt-in | [Indexing](Tests-Indexing#24-split-the-extraction-budget-on-aws) |
+| 57 | Default split extraction budget | 2026-12-24 | Build, correctness | Both server editions select the feature. All 14 targeted tests passed. | Open, [#71](https://github.com/qdequele/LIRA/pull/71) | [Indexing](Tests-Indexing#default-feature-check) |
 
 ## Where the tests ran
 

@@ -1185,3 +1185,7 @@ All 96 ordered top-100 ranking digests matched their respective prior reference.
 **Limits**
 
 The comparison between the LIRA binaries isolates the feature. Differences from Meilisearch include other configuration and code changes. The 4 GiB setting is an indexing budget, not an RSS ceiling. On ESCI, splitting reduced peak RSS by only 4%. No concurrent updates or vector queries were tested.
+
+### Default feature check
+
+[PR #71](https://github.com/qdequele/LIRA/pull/71) enables the feature by default in `milli`. On 2026-12-24, Cargo feature resolution at `6c0a3b63d` confirmed activation for the community and enterprise servers and for `-p meilisearch --no-default-features`. Building `milli` alone without its default features retains the previous behavior. The local command `cargo test --locked -p milli --lib -- extract_words_and_proximity search::new::tests::proximity` passed all 14 selected tests. The performance measurements above used the explicit feature on `adbfd4a3f`.
